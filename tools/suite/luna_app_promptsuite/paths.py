@@ -97,7 +97,7 @@ def is_bundle_dir(path: Path) -> bool:
         "luna_app_promptsuite_shield-*.whl",
         "luna_app_promptsuite_estimate-*.whl",
         "luna_app_promptsuite_flightlog-*.whl",
-        "luna-app-promptsuite-*.whl",
+        "luna_app_promptsuite-*.whl",
     )
     return any(any(path.glob(pat)) for pat in patterns)
 

@@ -24,7 +24,7 @@ done
 # so hooks can call `<python> -m luna_app_promptsuite_<tool>`; no console-script launchers are created.
 python3 -m venv "$tmp/venv"
 PY="$tmp/venv/bin/python"
-"$PY" -m pip install -q "$bundle"/luna-app-promptsuite-*.whl
+"$PY" -m pip install -q "$bundle"/luna_app_promptsuite-*.whl
 python() { "$PY" "$@"; }
 python3() { "$PY" "$@"; }
 
