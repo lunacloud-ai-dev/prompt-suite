@@ -73,7 +73,7 @@ To run tests, copy the repository into a throwaway volume instead of mounting it
 
 ## How hooks start Python
 
-Hooks, the status line, the `/promptsuite` command and background jobs start in the project folder you have open. `python -m` puts that folder first on the module path, so PromptSuite never uses it on its own:
+Hooks, the status line, the `/luna-app-promptsuite` command and background jobs start in the project folder you have open. `python -m` puts that folder first on the module path, so PromptSuite never uses it on its own:
 
 | Python | Command | Why |
 |---|---|---|
@@ -81,14 +81,14 @@ Hooks, the status line, the `/promptsuite` command and background jobs start in 
 | 3.10, virtual environment | `<python> -I -m <module>` | No `-P` in 3.10. `-I` also hides per-user packages, which a virtual environment does not need |
 | 3.10, per-user packages | `<python> -E <package>/safe_run.py <module>` | Small script that removes its own folder from the path, then runs the module |
 
-- Releases up to 6.7.5 used a plain `-m`. `python -m promptsuite doctor` and `status` report such hooks as outdated, and `python -m promptsuite init --apply` rewrites them.
-- When you type a command yourself in a folder you do not trust, add the flags: `python -E -P -m promptsuite status`. Or run it from another folder.
+- Releases up to 6.7.5 used a plain `-m`. `python -m luna_app_promptsuite doctor` and `status` report such hooks as outdated, and `python -m luna_app_promptsuite init --apply` rewrites them.
+- When you type a command yourself in a folder you do not trust, add the flags: `python -E -P -m luna_app_promptsuite status`. Or run it from another folder.
 - On Python 3.10 with per-user packages, remove hooks before you remove the packages (the installer does both). Python exits with code 2 when `safe_run.py` is missing, and Claude Code treats that as "block".
 
 ## Agent permissions
 
 - Shield's `cmd_skip_permissions` rule denies (default) or confirms (`skip_permissions: warn`) a shell command that starts an agent with permission prompts skipped.
-- `promptsuite doctor` warns when Claude Code is set to `bypassPermissions`, or a shell profile starts an agent with a skip flag. It shows the mode in force and never prints the matching line.
+- `luna_app_promptsuite doctor` warns when Claude Code is set to `bypassPermissions`, or a shell profile starts an agent with a skip flag. It shows the mode in force and never prints the matching line.
 
 ## Semgrep (advisory)
 
@@ -120,6 +120,6 @@ The `ai-pr-gate` job in `ci.yml` runs the supply-chain checks from `templates/ai
 - **Shield command rules:** quoted and `${HOME}` targets for `rm -rf` and `chmod -R 777`; `cmd_remote_exec_subshell` for remote content run through substitution or download-then-run; `cmd_destructive_delete` for `find -delete` on root, home or the working folder, and inline Python `shutil.rmtree`.
 - **Persistence paths:** writes (not reads) to shell startup files, `.git/hooks/*`, `.claude/settings*.json` and `.copilot/hooks/*` are flagged as `path_persistence_config`.
 - **Remote installs:** each HTTPS connection goes to an IP that was checked as public, and remote bundles must contain wheels. With an HTTPS proxy configured, the IP pin is skipped because the proxy resolves the host.
-- **Bounded reads:** Flightlog reads transcripts in 4 MB chunks of whole lines. The telemetry MCP server refuses request lines over 1 MB. Set `PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS=1` to refuse prompt previews.
+- **Bounded reads:** Flightlog reads transcripts in 4 MB chunks of whole lines. The telemetry MCP server refuses request lines over 1 MB. Set `LUNA_APP_PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS=1` to refuse prompt previews.
 - **Workspace confinement:** Flightlog hashes only files inside the repository root.
 - **File modes:** Compact, Estimate and Flightlog create database files as 0600 on POSIX before SQLite opens them.

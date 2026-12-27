@@ -64,8 +64,8 @@ jobs:
             echo "estimate=$(has "^tools/estimate/|$py_shared|$shared")"
             echo "flightlog=$(has "^tools/flightlog/|$py_shared|$shared")"
             echo "suite=$(has "^tools/suite/|$py_shared|$shared")"
-            echo "installer=$(has "^(scripts/|tools/[^/]+/(promptsuite(_[a-z]+)?/|pyproject\.toml)|\.github/workflows/python-tool-ci\.yml)|$py_shared|$shared")"
-            echo "release=$(has "^(VERSION|CHANGELOG\.md|README\.md|tools/[^/]+/CHANGELOG\.md|tools/telemetry/promptsuite_telemetry/__init__\.py|tools/telemetry/pyproject\.toml|tools/compact/promptsuite_compact/__init__\.py|tools/compact/pyproject\.toml|tools/library/promptsuite_library/__init__\.py|tools/library/pyproject\.toml|tools/shield/promptsuite_shield/__init__\.py|tools/shield/pyproject\.toml|tools/estimate/promptsuite_estimate/__init__\.py|tools/estimate/pyproject\.toml|tools/flightlog/promptsuite_flightlog/__init__\.py|tools/flightlog/pyproject\.toml|tools/suite/promptsuite/__init__\.py|tools/suite/pyproject\.toml|\.github/workflows/release\.yml|\.github/scripts/|scripts/)|$shared")"
+            echo "installer=$(has "^(scripts/|tools/[^/]+/(luna_app_promptsuite(_[a-z]+)?/|pyproject\.toml)|\.github/workflows/python-tool-ci\.yml)|$py_shared|$shared")"
+            echo "release=$(has "^(VERSION|CHANGELOG\.md|README\.md|tools/[^/]+/CHANGELOG\.md|tools/telemetry/luna_app_promptsuite_telemetry/__init__\.py|tools/telemetry/pyproject\.toml|tools/compact/luna_app_promptsuite_compact/__init__\.py|tools/compact/pyproject\.toml|tools/library/luna_app_promptsuite_library/__init__\.py|tools/library/pyproject\.toml|tools/shield/luna_app_promptsuite_shield/__init__\.py|tools/shield/pyproject\.toml|tools/estimate/luna_app_promptsuite_estimate/__init__\.py|tools/estimate/pyproject\.toml|tools/flightlog/luna_app_promptsuite_flightlog/__init__\.py|tools/flightlog/pyproject\.toml|tools/suite/luna_app_promptsuite/__init__\.py|tools/suite/pyproject\.toml|\.github/workflows/release\.yml|\.github/scripts/|scripts/)|$shared")"
           } >> "$GITHUB_OUTPUT"
 
   telemetry:
@@ -298,11 +298,11 @@ jobs:
           mkdir -p _site/downloads
           cp -r docs/. _site/
           gh release download "v${VERSION}" --dir _site/downloads \
-            --pattern "promptsuite-${VERSION}.zip" \
-            --pattern "promptsuite-${VERSION}.tar.gz" \
+            --pattern "luna-app-promptsuite-${VERSION}.zip" \
+            --pattern "luna-app-promptsuite-${VERSION}.tar.gz" \
             --pattern SHA256SUMS
           (cd _site/downloads && sha256sum --strict --check SHA256SUMS)
-          printf '{"version":"%s","files":["promptsuite-%s.zip","promptsuite-%s.tar.gz","SHA256SUMS"]}\n' \
+          printf '{"version":"%s","files":["luna-app-promptsuite-%s.zip","luna-app-promptsuite-%s.tar.gz","SHA256SUMS"]}\n' \
             "$VERSION" "$VERSION" "$VERSION" > _site/downloads/latest.json
           # Shields.io endpoint badge for the README (the repo is private, so shields
           # can't read releases itself; the public site is the source).

@@ -13,7 +13,15 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import bundle, cli, config, hook, ledger, redact, report
+from luna_app_promptsuite_flightlog import (
+    bundle,
+    cli,
+    config,
+    hook,
+    ledger,
+    redact,
+    report,
+)
 
 SECRET = "password=hunter2secret"
 
@@ -23,7 +31,7 @@ class _Home(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
-        patcher = mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "home")})
+        patcher = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "home")})
         patcher.start()
         self.addCleanup(patcher.stop)
 

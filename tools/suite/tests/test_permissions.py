@@ -1,4 +1,4 @@
-"""Tests for promptsuite.permissions (doctor's skip-permissions check)."""
+"""Tests for luna_app_promptsuite.permissions (doctor's skip-permissions check)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptsuite import permissions
+from luna_app_promptsuite import permissions
 
 
 class PermissionsReportTests(unittest.TestCase):

@@ -13,9 +13,9 @@ from unittest import mock
 
 from _helpers import which_patch
 
-from promptsuite import launcher, paths, registry
-from promptsuite.control import data as dashboard_data
-from promptsuite.control import page as dashboard_html
+from luna_app_promptsuite import launcher, paths, registry
+from luna_app_promptsuite.control import data as dashboard_data
+from luna_app_promptsuite.control import page as dashboard_html
 
 SCHEMA = (
     "CREATE TABLE estimates (id INTEGER PRIMARY KEY, ts TEXT, task TEXT, status TEXT,"
@@ -37,7 +37,7 @@ class TestEstimateIntegration(unittest.TestCase):
             "XDG_DATA_HOME": str(self.root / "xdg"),
             "CLAUDE_CONFIG_DIR": str(self.root / "claude"),
             "COPILOT_HOME": str(self.root / "copilot"),
-            "PROMPTSUITE_ESTIMATE_HOME": str(self.root / "est"),
+            "LUNA_APP_PROMPTSUITE_ESTIMATE_HOME": str(self.root / "est"),
         }
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
@@ -46,7 +46,7 @@ class TestEstimateIntegration(unittest.TestCase):
 
     def make_db(self, rows: list[tuple]) -> None:
         self.home.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(self.home / "promptsuite-estimate.db")
+        conn = sqlite3.connect(self.home / "luna-app-promptsuite-estimate.db")
         conn.execute(SCHEMA)
         conn.executemany("INSERT INTO estimates (ts, task, status, pred_turn, err_pct, warned) VALUES (?,?,?,?,?,?)", rows)
         conn.commit()
@@ -55,12 +55,12 @@ class TestEstimateIntegration(unittest.TestCase):
     def test_registry_metadata_and_paths(self) -> None:
         self.assertIn("estimate", registry.ALL_TOOLS)
         self.assertIn("estimate", registry.PYTHON_TOOLS)
-        self.assertEqual(registry.TOOL_META["estimate"]["wheel"], "promptsuite_estimate")
-        self.assertEqual(registry.tool_argv("estimate"), launcher.module_argv("promptsuite_estimate"))
+        self.assertEqual(registry.TOOL_META["estimate"]["wheel"], "luna_app_promptsuite_estimate")
+        self.assertEqual(registry.tool_argv("estimate"), launcher.module_argv("luna_app_promptsuite_estimate"))
         self.assertEqual(paths.estimate_home(), self.home)
         bundle = self.root / "bundle"
         bundle.mkdir()
-        (bundle / "promptsuite_estimate-1.0.0-py3-none-any.whl").write_bytes(b"w")
+        (bundle / "luna_app_promptsuite_estimate-1.0.0-py3-none-any.whl").write_bytes(b"w")
         self.assertTrue(paths.is_bundle_dir(bundle))
 
     def test_inspect_estimate_states(self) -> None:
@@ -124,7 +124,7 @@ class TestEstimateIntegration(unittest.TestCase):
         self.assertEqual((data["available"], data["estimates"], data["avg_turn_tokens"], data["mean_abs_err_pct"]), (True, 0, None, None))
         with mock.patch("sqlite3.connect", side_effect=sqlite3.Error("x")):
             self.assertFalse(dashboard_data._collect_estimate(7, {})["available"])
-        (self.home / "promptsuite-estimate.db").write_bytes(b"garbage")
+        (self.home / "luna-app-promptsuite-estimate.db").write_bytes(b"garbage")
         self.assertFalse(dashboard_data._collect_estimate(7, {})["available"])
 
     def test_window_kpi_and_html(self) -> None:
@@ -144,7 +144,7 @@ class TestEstimateIntegration(unittest.TestCase):
         self.assertIn("Not Installed", miss)
         off = dashboard_html._tool_card("estimate", {**base, "installed": True, "enabled": False})
         self.assertIn("Installed (Off)", off)
-        self.assertIn(" promptsuite_estimate on", off)
+        self.assertIn(" luna_app_promptsuite_estimate on", off)
         on = dashboard_html._tool_card("estimate", {**base, "installed": True, "enabled": True})
         self.assertIn("Active", on)
         self.assertIn("No PromptSuite Estimate predictions", dashboard_html._render_estimate_tasks({"by_task": {}}))

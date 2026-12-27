@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from promptsuite_library import engine, model
+from luna_app_promptsuite_library import engine, model
 
 
 class TestEngineAndLint(unittest.TestCase):

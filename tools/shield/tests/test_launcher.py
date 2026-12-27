@@ -12,10 +12,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from promptsuite_shield import launcher
+from luna_app_promptsuite_shield import launcher
 
-NAME = "promptsuite-shield"
-MODULE = "promptsuite_shield"
+NAME = "luna-app-promptsuite-shield"
+MODULE = "luna_app_promptsuite_shield"
 
 
 class LauncherTests(unittest.TestCase):

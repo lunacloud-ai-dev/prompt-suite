@@ -50,7 +50,7 @@ class UntrustedFolderTests(CrossToolCase):
         commands = []
         for event, groups in self.load_settings()["hooks"].items():
             commands += [(event, [h["command"], *h["args"]]) for g in groups for h in g["hooks"]]
-        for path in sorted((Path(self.env["COPILOT_HOME"]) / "hooks").glob("promptsuite_*.json")):
+        for path in sorted((Path(self.env["COPILOT_HOME"]) / "hooks").glob("luna_app_promptsuite_*.json")):
             for event, entries in json.loads(path.read_text(encoding="utf-8"))["hooks"].items():
                 commands += [(event, [e["exec"], *e["args"]]) for e in entries if "exec" in e]
         self.assertGreater(len(commands), len(HOOK_TOOLS))
@@ -63,7 +63,7 @@ class UntrustedFolderTests(CrossToolCase):
     @unittest.skipIf(os.name == "nt", "runs the command string with a POSIX shell")
     def test_status_line_and_slash_command_ignore_them_too(self) -> None:
         self.init_from_elsewhere()
-        skill = (Path(self.env["CLAUDE_CONFIG_DIR"]) / "skills" / "promptsuite" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (Path(self.env["CLAUDE_CONFIG_DIR"]) / "skills" / "luna-app-promptsuite" / "SKILL.md").read_text(encoding="utf-8")
         slash = next(line.strip() for line in skill.splitlines() if line.endswith("<tool> <args>"))
         for command in (self.load_settings()["statusLine"]["command"], slash.replace("<tool> <args>", "shield status")):
             with self.subTest(command=command):

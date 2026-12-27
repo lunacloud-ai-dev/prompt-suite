@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from promptsuite_compact import text as text_mod
+from luna_app_promptsuite_compact import text as text_mod
 
 
 class TestTextCompaction(unittest.TestCase):

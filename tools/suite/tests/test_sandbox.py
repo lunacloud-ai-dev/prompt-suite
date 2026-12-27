@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite import ops, sandbox
+from luna_app_promptsuite import ops, sandbox
 
 
 class TestSandboxReport(unittest.TestCase):

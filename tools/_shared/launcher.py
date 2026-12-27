@@ -61,7 +61,7 @@ def py_cmd(module: str, *rest: str) -> str:
     return shlex.join(module_argv(module, *rest))
 
 
-_HINT_RE = re.compile(r"\bpython -m (promptsuite(?:_\w+)?|pip)\b")
+_HINT_RE = re.compile(r"\bpython -m (luna_app_promptsuite(?:_\w+)?|pip)\b")
 
 
 def localize(text: str) -> str:

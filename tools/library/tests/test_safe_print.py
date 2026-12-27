@@ -4,7 +4,7 @@ import contextlib
 import io
 import unittest
 
-from promptsuite_library.safe_print import one_line, safe_print, visible
+from luna_app_promptsuite_library.safe_print import one_line, safe_print, visible
 
 
 class SafePrintTests(unittest.TestCase):

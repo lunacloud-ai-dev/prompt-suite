@@ -11,7 +11,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from promptsuite import sources
+from luna_app_promptsuite import sources
 
 PUBLIC = "93.184.216.34"
 PUBLIC_V6 = "2606:4700:4700::1111"
@@ -26,7 +26,7 @@ class PinnedConnectionTests(unittest.TestCase):
         ctx = mock.MagicMock()
         conn = _conn("example.com", ctx)
         with (
-            mock.patch("promptsuite.sources._resolve_host_ips", return_value=[ipaddress.ip_address(PUBLIC)]),
+            mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=[ipaddress.ip_address(PUBLIC)]),
             mock.patch("socket.create_connection") as create,
         ):
             conn.connect()
@@ -38,7 +38,7 @@ class PinnedConnectionTests(unittest.TestCase):
     def test_ipv4_literal_is_used_directly(self) -> None:
         ctx = mock.MagicMock()
         conn = _conn(PUBLIC, ctx)
-        with mock.patch("promptsuite.sources._resolve_host_ips") as resolve, mock.patch("socket.create_connection") as create:
+        with mock.patch("luna_app_promptsuite.sources._resolve_host_ips") as resolve, mock.patch("socket.create_connection") as create:
             conn.connect()
         resolve.assert_not_called()
         self.assertEqual(create.call_args.args[0], (PUBLIC, 443))
@@ -56,7 +56,7 @@ class PinnedConnectionTests(unittest.TestCase):
         conn = _conn("example.com", ctx)
         ips = [ipaddress.ip_address(PUBLIC), ipaddress.ip_address("93.184.216.35")]
         with (
-            mock.patch("promptsuite.sources._resolve_host_ips", return_value=ips),
+            mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=ips),
             mock.patch("socket.create_connection", side_effect=[OSError("refused"), mock.MagicMock()]) as create,
         ):
             conn.connect()
@@ -65,7 +65,7 @@ class PinnedConnectionTests(unittest.TestCase):
     def test_all_connect_failures_reraise_last_error(self) -> None:
         conn = _conn("example.com")
         with (
-            mock.patch("promptsuite.sources._resolve_host_ips", return_value=[ipaddress.ip_address(PUBLIC)]),
+            mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=[ipaddress.ip_address(PUBLIC)]),
             mock.patch("socket.create_connection", side_effect=OSError("unreachable")),
         ):
             with self.assertRaises(OSError):
@@ -77,7 +77,7 @@ class PinnedConnectionTests(unittest.TestCase):
                 conn = _conn("evil.example")
                 ips = [ipaddress.ip_address(a) for a in answer]
                 with (
-                    mock.patch("promptsuite.sources._resolve_host_ips", return_value=ips),
+                    mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=ips),
                     mock.patch("socket.create_connection") as create,
                 ):
                     with self.assertRaises(sources.SourceError):
@@ -118,7 +118,7 @@ class RemoteSdistTests(unittest.TestCase):
     def _sdist_only(self, root: Path) -> Path:
         bundle = root / "bundle"
         bundle.mkdir()
-        (bundle / "promptsuite_telemetry-2.0.0.tar.gz").write_bytes(b"tar")
+        (bundle / "luna_app_promptsuite_telemetry-2.0.0.tar.gz").write_bytes(b"tar")
         return bundle
 
     def test_remote_bundle_with_only_sdists_is_rejected(self) -> None:
@@ -138,7 +138,7 @@ class RemoteSdistTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             bundle = Path(td) / "bundle"
             bundle.mkdir()
-            (bundle / "promptsuite_telemetry-2.0.0-py3-none-any.whl").write_bytes(b"whl")
+            (bundle / "luna_app_promptsuite_telemetry-2.0.0-py3-none-any.whl").write_bytes(b"whl")
             self.assertIn("telemetry", sources._resolve_bundle(bundle, allow_sdist=False).wheels)
 
 
@@ -146,9 +146,9 @@ class WarningTests(unittest.TestCase):
     def test_custom_repo_env_emits_warning(self) -> None:
         err = io.StringIO()
         with (
-            mock.patch.dict(os.environ, {"PROMPTSUITE_REPO": "someone/fork"}, clear=False),
+            mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_REPO": "someone/fork"}, clear=False),
             mock.patch("sys.stderr", err),
-            mock.patch("promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")),
+            mock.patch("luna_app_promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")),
         ):
             with self.assertRaises(sources.SourceError):
                 sources._download_github_release(version=None, repo=None)
@@ -157,9 +157,9 @@ class WarningTests(unittest.TestCase):
     def test_default_repo_env_is_silent(self) -> None:
         err = io.StringIO()
         with (
-            mock.patch.dict(os.environ, {"PROMPTSUITE_REPO": sources.DEFAULT_REPO}, clear=False),
+            mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_REPO": sources.DEFAULT_REPO}, clear=False),
             mock.patch("sys.stderr", err),
-            mock.patch("promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")),
+            mock.patch("luna_app_promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")),
         ):
             with self.assertRaises(sources.SourceError):
                 sources._download_github_release(version=None, repo=None)

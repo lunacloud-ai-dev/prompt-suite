@@ -12,10 +12,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from promptsuite_telemetry import launcher
+from luna_app_promptsuite_telemetry import launcher
 
-NAME = "promptsuite-telemetry"
-MODULE = "promptsuite_telemetry"
+NAME = "luna-app-promptsuite-telemetry"
+MODULE = "luna_app_promptsuite_telemetry"
 
 
 class LauncherTests(unittest.TestCase):

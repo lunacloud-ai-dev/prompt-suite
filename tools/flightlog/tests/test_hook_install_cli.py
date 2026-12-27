@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import cli, hook, install, ledger
+from luna_app_promptsuite_flightlog import cli, hook, install, ledger
 
 
 class HookInstallCliTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class HookInstallCliTests(unittest.TestCase):
         patcher = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
+                "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
                 "CLAUDE_CONFIG_DIR": str(self.claude_dir),
                 "COPILOT_HOME": str(self.copilot_dir),
             },
@@ -91,7 +91,7 @@ class HookInstallCliTests(unittest.TestCase):
         rc, out, _ = self._run_cli("uninstall", "--copilot")
         self.assertEqual(rc, 0)
         self.assertFalse(Path(install.copilot_hooks_path()).exists())
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(Path.home())}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(Path.home())}):
             rc_bad, _, err_bad = self._run_cli("uninstall", "--purge", "--yes")
             self.assertEqual(rc_bad, 1)
             self.assertIn("refusing to purge", err_bad)
@@ -107,7 +107,7 @@ class HookInstallCliTests(unittest.TestCase):
         self._run_cli("anchor", "set", "--file", str(afile))
 
         # Env bypass ignores hook
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG": "0"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG": "0"}):
             self.assertEqual(hook.run_hook(["claude"], json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "skip"})), 0)
 
         transcript = self.root / "transcript.jsonl"
@@ -155,19 +155,19 @@ class HookInstallCliTests(unittest.TestCase):
         self.assertTrue(afile.is_file())
 
         # Fail-open logs gap + flushes recorder_gap on next hook; fail-closed emits block/deny
-        with mock.patch("promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("disk full")):
+        with mock.patch("luna_app_promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("disk full")):
             self.assertEqual(hook.run_hook(["claude"], json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "x"})), 0)
         hook.run_hook(["claude"], json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": "s1", "cwd": str(self.repo), "prompt": "recovered"}))
         self.assertTrue(any(e["kind"] == "recorder_gap" for e in ledger.flight_timeline("system")))
 
         self._run_cli("config", "fail-closed", "on")
         buf = io.StringIO()
-        with mock.patch("promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("locked")), contextlib.redirect_stdout(buf):
+        with mock.patch("luna_app_promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("locked")), contextlib.redirect_stdout(buf):
             hook.run_hook(["claude"], json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "ls"}}))
         self.assertEqual(json.loads(buf.getvalue())["hookSpecificOutput"]["permissionDecision"], "deny")
 
         buf2 = io.StringIO()
-        with mock.patch("promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("locked")), contextlib.redirect_stdout(buf2):
+        with mock.patch("luna_app_promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("locked")), contextlib.redirect_stdout(buf2):
             hook.run_hook(["copilot", "userPromptSubmitted"], json.dumps({"prompt": "hi"}))
         self.assertEqual(json.loads(buf2.getvalue())["permissionDecision"], "deny")
 

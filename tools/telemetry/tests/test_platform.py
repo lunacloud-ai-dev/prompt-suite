@@ -7,26 +7,26 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_telemetry import cli, copilot, db, report
+from luna_app_promptsuite_telemetry import cli, copilot, db, report
 
 
 class DataFolderTests(unittest.TestCase):
     def test_env_wins_everywhere(self):
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_HOME": "/x/y"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": "/x/y"}):
             self.assertEqual(db.home(), "/x/y")
 
     def test_windows_uses_local_app_data(self):
-        env = {k: v for k, v in os.environ.items() if k != "PROMPTSUITE_TELEMETRY_HOME"}
+        env = {k: v for k, v in os.environ.items() if k != "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME"}
         env["LOCALAPPDATA"] = os.path.join("C:", "Users", "me", "AppData", "Local")
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(db, "WINDOWS", True):
-            self.assertEqual(db.home(), os.path.join(env["LOCALAPPDATA"], "promptsuite-telemetry"))
+            self.assertEqual(db.home(), os.path.join(env["LOCALAPPDATA"], "luna-app-promptsuite-telemetry"))
             del os.environ["LOCALAPPDATA"]  # falls back to the profile's AppData\Local
-            self.assertTrue(db.home().endswith("promptsuite-telemetry"))
+            self.assertTrue(db.home().endswith("luna-app-promptsuite-telemetry"))
 
     def test_posix_uses_xdg_style_folder(self):
-        env = {k: v for k, v in os.environ.items() if k != "PROMPTSUITE_TELEMETRY_HOME"}
+        env = {k: v for k, v in os.environ.items() if k != "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME"}
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(db, "WINDOWS", False):
-            self.assertEqual(db.home(), os.path.expanduser("~/.local/share/promptsuite-telemetry"))
+            self.assertEqual(db.home(), os.path.expanduser("~/.local/share/luna-app-promptsuite-telemetry"))
 
 
 class SqliteUriTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class SqliteUriTests(unittest.TestCase):
 
 class OtelFilesTests(unittest.TestCase):
     def test_same_file_spelled_two_ways_is_listed_once(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_HOME": d}):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": d}):
             db.ensure_dirs()
             f = os.path.join(db.otel_dir(), "copilot-cli.jsonl")
             Path(f).write_text("{}\n")
@@ -76,7 +76,7 @@ class StdioTests(unittest.TestCase):
 class DoctorWindowsTests(unittest.TestCase):
     def test_doctor_reports_acls_instead_of_modes(self):
         with tempfile.TemporaryDirectory() as d, \
-                mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_HOME": d}), \
+                mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": d}), \
                 mock.patch.object(db, "WINDOWS", True):
             db.connect().close()
             out = io.StringIO()
@@ -92,15 +92,15 @@ if __name__ == "__main__":
 
 class DataHomeTests(unittest.TestCase):
     def test_default_home_and_db_names(self):
-        env = {k: v for k, v in os.environ.items() if k != "PROMPTSUITE_TELEMETRY_HOME"}
+        env = {k: v for k, v in os.environ.items() if k != "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME"}
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(db, "WINDOWS", False), \
                 mock.patch("os.path.expanduser", side_effect=lambda p: p.replace("~", "/h", 1)):
-            home = os.path.join("/h", ".local", "share", "promptsuite-telemetry")
+            home = os.path.join("/h", ".local", "share", "luna-app-promptsuite-telemetry")
             self.assertEqual(os.path.normpath(db.home()), os.path.normpath(home))
-            self.assertEqual(os.path.normpath(db.db_path()), os.path.normpath(os.path.join(home, "promptsuite-telemetry.db")))
+            self.assertEqual(os.path.normpath(db.db_path()), os.path.normpath(os.path.join(home, "luna-app-promptsuite-telemetry.db")))
 
     def test_env_override_wins(self):
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_HOME": "/x"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": "/x"}):
             self.assertEqual(db.home(), "/x")
 
 

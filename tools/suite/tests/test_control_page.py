@@ -1,4 +1,4 @@
-"""Tests for promptsuite.control.page."""
+"""Tests for luna_app_promptsuite.control.page."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from unittest import mock
 
 from _helpers import which_patch
 
-from promptsuite.control import data as dashboard_data
-from promptsuite.control import page as dashboard_html
+from luna_app_promptsuite.control import data as dashboard_data
+from luna_app_promptsuite.control import page as dashboard_html
 
 
 class TestDashboardHTML(unittest.TestCase):
@@ -144,14 +144,14 @@ class TestDashboardHTML(unittest.TestCase):
         self.assertIn('<script nonce="n-123">', live)
         self.assertIn('id="refresh-btn"', live)
         for rendered in (doc, live):
-            self.assertIn(" promptsuite install --only compact", rendered)
+            self.assertIn(" luna_app_promptsuite install --only compact", rendered)
             for stale in (
-                "promptsuite-telemetry ",
-                "promptsuite-compact ",
-                "promptsuite-library ",
-                "promptsuite-shield ",
-                "promptsuite-estimate ",
-                ">promptsuite ",
+                "luna-app-promptsuite-telemetry ",
+                "luna-app-promptsuite-compact ",
+                "luna-app-promptsuite-library ",
+                "luna-app-promptsuite-shield ",
+                "luna-app-promptsuite-estimate ",
+                ">luna_app_promptsuite ",
             ):
                 self.assertNotIn(stale, rendered)
 
@@ -159,10 +159,10 @@ class TestDashboardHTML(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             env = {
-                "PROMPTSUITE_HOME": str(root / "suite"),
-                "PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
-                "PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
-                "PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
+                "LUNA_APP_PROMPTSUITE_HOME": str(root / "suite"),
+                "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
+                "LUNA_APP_PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
+                "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
                 "CLAUDE_CONFIG_DIR": str(root / "claude"),
                 "COPILOT_HOME": str(root / "copilot"),
             }

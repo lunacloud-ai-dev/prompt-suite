@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import config, gitinfo, hook, ledger
+from luna_app_promptsuite_flightlog import config, gitinfo, hook, ledger
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -47,7 +47,7 @@ class WorkspaceConfinementTests(unittest.TestCase):
         ]
         for path, cwd in cases:
             with self.subTest(path=path, cwd=cwd):
-                with mock.patch("promptsuite_flightlog.redact.sha256_file") as probe:
+                with mock.patch("luna_app_promptsuite_flightlog.redact.sha256_file") as probe:
                     result = gitinfo.hash_workspace_file(path, cwd)
                 probe.assert_not_called()
                 self.assertEqual(
@@ -90,12 +90,12 @@ class HookOutsideWorkspaceTests(unittest.TestCase):
         self.outside = self.root / "outside.txt"
         self.outside.write_text("before\n", encoding="utf-8")
         patches = [
-            mock.patch("promptsuite_flightlog.hook._flush_pending_gap"),
-            mock.patch("promptsuite_flightlog.config.get_salt", return_value=b"salt"),
-            mock.patch("promptsuite_flightlog.config.preset_limits", return_value={"max_payload_bytes": 100000}),
-            mock.patch("promptsuite_flightlog.hook._stash_before_hash"),
-            mock.patch("promptsuite_flightlog.hook._pop_before_hash", return_value=None),
-            mock.patch("promptsuite_flightlog.ledger.append_event"),
+            mock.patch("luna_app_promptsuite_flightlog.hook._flush_pending_gap"),
+            mock.patch("luna_app_promptsuite_flightlog.config.get_salt", return_value=b"salt"),
+            mock.patch("luna_app_promptsuite_flightlog.config.preset_limits", return_value={"max_payload_bytes": 100000}),
+            mock.patch("luna_app_promptsuite_flightlog.hook._stash_before_hash"),
+            mock.patch("luna_app_promptsuite_flightlog.hook._pop_before_hash", return_value=None),
+            mock.patch("luna_app_promptsuite_flightlog.ledger.append_event"),
         ]
         self.mocks = [p.start() for p in patches]
         for p in patches:
@@ -134,13 +134,13 @@ class TranscriptChunkTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.state: dict = {"transcript_offsets": {}}
         patches = [
-            mock.patch("promptsuite_flightlog.hook._load_state", side_effect=lambda: self.state),
-            mock.patch("promptsuite_flightlog.hook._save_state"),
-            mock.patch("promptsuite_flightlog.hook._state_lock_path", return_value=self.root / "lock"),
-            mock.patch("promptsuite_flightlog.filelock.locked"),
-            mock.patch("promptsuite_flightlog.config.preset_limits", return_value={"max_payload_bytes": 100000}),
-            mock.patch("promptsuite_flightlog.config.get_salt", return_value=b"salt"),
-            mock.patch("promptsuite_flightlog.ledger.append_event"),
+            mock.patch("luna_app_promptsuite_flightlog.hook._load_state", side_effect=lambda: self.state),
+            mock.patch("luna_app_promptsuite_flightlog.hook._save_state"),
+            mock.patch("luna_app_promptsuite_flightlog.hook._state_lock_path", return_value=self.root / "lock"),
+            mock.patch("luna_app_promptsuite_flightlog.filelock.locked"),
+            mock.patch("luna_app_promptsuite_flightlog.config.preset_limits", return_value={"max_payload_bytes": 100000}),
+            mock.patch("luna_app_promptsuite_flightlog.config.get_salt", return_value=b"salt"),
+            mock.patch("luna_app_promptsuite_flightlog.ledger.append_event"),
         ]
         for p in patches:
             p.start()
@@ -158,7 +158,7 @@ class TranscriptChunkTests(unittest.TestCase):
         tp.write_bytes("".join(lines).encode("utf-8"))
         size = tp.stat().st_size
         with mock.patch.object(hook, "_MAX_TRANSCRIPT_CHUNK_BYTES", size // 2 + 1), mock.patch(
-            "promptsuite_flightlog.ledger.append_event"
+            "luna_app_promptsuite_flightlog.ledger.append_event"
         ) as append:
             for _ in range(4):
                 self._consume(tp)
@@ -170,7 +170,7 @@ class TranscriptChunkTests(unittest.TestCase):
         big = json.dumps({"type": "user", "pad": "x" * 300}) + "\n"
         tp.write_bytes((big + self._assistant(9)).encode("utf-8"))
         with mock.patch.object(hook, "_MAX_TRANSCRIPT_CHUNK_BYTES", 128), mock.patch(
-            "promptsuite_flightlog.ledger.append_event"
+            "luna_app_promptsuite_flightlog.ledger.append_event"
         ) as append:
             for _ in range(10):
                 self._consume(tp)

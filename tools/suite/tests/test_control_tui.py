@@ -8,7 +8,7 @@ from unittest import mock
 
 from _helpers import FakeProc, wait_idle, which_patch
 
-from promptsuite.control import jobs, tui
+from luna_app_promptsuite.control import jobs, tui
 
 PAYLOAD = {
     "default_days": 7,

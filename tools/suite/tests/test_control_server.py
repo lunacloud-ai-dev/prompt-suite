@@ -13,7 +13,7 @@ from unittest import mock
 
 from _helpers import FakeProc, cookie_of, request, running_server
 
-from promptsuite.control import jobs, server
+from luna_app_promptsuite.control import jobs, server
 
 
 class TestReadPaths(unittest.TestCase):

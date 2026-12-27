@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import config, ledger
+from luna_app_promptsuite_flightlog import config, ledger
 
 
 class LedgerRetentionTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class LedgerRetentionTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name).resolve() / "fl-home"
-        patcher = mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
+        patcher = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -42,7 +42,7 @@ class LedgerRetentionTests(unittest.TestCase):
             cfg=cfg,
         )
         with mock.patch(
-            "promptsuite_flightlog.ledger.uuid.uuid4",
+            "luna_app_promptsuite_flightlog.ledger.uuid.uuid4",
             return_value=mock.Mock(hex="1234567890abcdef0123456789abcdef"),
         ):
             e2 = ledger.append_event(

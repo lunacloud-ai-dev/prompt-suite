@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from promptsuite_flightlog import secrets
+from luna_app_promptsuite_flightlog import secrets
 
 
 class SecretsTests(unittest.TestCase):

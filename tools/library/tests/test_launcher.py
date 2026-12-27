@@ -12,10 +12,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from promptsuite_library import launcher
+from luna_app_promptsuite_library import launcher
 
-NAME = "promptsuite-library"
-MODULE = "promptsuite_library"
+NAME = "luna-app-promptsuite-library"
+MODULE = "luna_app_promptsuite_library"
 
 
 class LauncherTests(unittest.TestCase):

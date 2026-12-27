@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from promptsuite.control import jobs, server
+from luna_app_promptsuite.control import jobs, server
 
 # The stdlib coverage gate only traces the calling thread. Propagate its tracer to the threads
 # the server and job runner start, so their code counts as covered.
@@ -24,30 +24,30 @@ if sys.gettrace() is not None:  # pragma: no cover - only under the coverage gat
 
 @contextlib.contextmanager
 def which_patch(*args: Any, **kwargs: Any) -> Iterator[None]:
-    """Patch shutil.which; a tool counts as installed when `which("promptsuite-<tool>")` is truthy.
+    """Patch shutil.which; a tool counts as installed when `which("luna-app-promptsuite-<tool>")` is truthy.
 
-    Tools run as `python -m promptsuite_<tool>` now, so `registry.tool_installed` is an import check.
+    Tools run as `python -m luna_app_promptsuite_<tool>` now, so `registry.tool_installed` is an import check.
     Tests that used to fake a console script on PATH use this to fake an installed package.
     """
     import shutil
 
-    from promptsuite import registry
+    from luna_app_promptsuite import registry
 
     with mock.patch("shutil.which", *args, **kwargs), mock.patch.object(
-        registry, "tool_installed", side_effect=lambda t: bool(shutil.which(f"promptsuite-{t}"))
+        registry, "tool_installed", side_effect=lambda t: bool(shutil.which(f"luna-app-promptsuite-{t}"))
     ):
         yield
 
 
 def env_for(root: Path) -> dict[str, str]:
     return {
-        "PROMPTSUITE_HOME": str(root / "suite"),
-        "PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
-        "PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
-        "PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
-        "PROMPTSUITE_SHIELD_HOME": str(root / "shield"),
-        "PROMPTSUITE_ESTIMATE_HOME": str(root / "est"),
-        "PROMPTSUITE_FLIGHTLOG_HOME": str(root / "fl"),
+        "LUNA_APP_PROMPTSUITE_HOME": str(root / "suite"),
+        "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
+        "LUNA_APP_PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
+        "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
+        "LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(root / "shield"),
+        "LUNA_APP_PROMPTSUITE_ESTIMATE_HOME": str(root / "est"),
+        "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(root / "fl"),
         "CLAUDE_CONFIG_DIR": str(root / "claude"),
         "COPILOT_HOME": str(root / "copilot"),
     }

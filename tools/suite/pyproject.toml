@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptsuite"
+name = "luna-app-promptsuite"
 dynamic = ["version"]
 description = "Unified CLI and local manager for PromptSuite tools (Telemetry, Compact, Library, Shield, Estimate)"
 readme = "README.md"
@@ -11,10 +11,10 @@ requires-python = ">=3.10"
 dependencies = []
 
 [tool.setuptools]
-packages = ["promptsuite", "promptsuite.control"]
+packages = ["luna_app_promptsuite", "luna_app_promptsuite.control"]
 
 [tool.setuptools.dynamic]
-version = { attr = "promptsuite.__version__" }
+version = { attr = "luna_app_promptsuite.__version__" }
 
 [project.optional-dependencies]
 dev = ["ruff>=0.6", "mypy>=1.10"]
@@ -28,4 +28,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["promptsuite"]
+files = ["luna_app_promptsuite"]

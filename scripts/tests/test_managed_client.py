@@ -39,7 +39,7 @@ def shipped_files() -> list[Path]:
 
 
 def _pkg(tool: str) -> str:
-    return "promptsuite" if tool == "suite" else f"promptsuite_{tool}"
+    return "luna_app_promptsuite" if tool == "suite" else f"luna_app_promptsuite_{tool}"
 
 
 class ManagedClientTests(unittest.TestCase):
@@ -72,7 +72,7 @@ class ManagedClientTests(unittest.TestCase):
         for tool in ("shield", "compact", "estimate", "telemetry", "flightlog"):
             text = (TOOLS / tool / _pkg(tool) / ("cli.py" if tool == "telemetry" else "install.py")).read_text(encoding="utf-8")
             self.assertIn("exec_hook", text, tool)
-            self.assertNotRegex(text, r'"(?:exec|command)":\s*"promptsuite-', tool)
+            self.assertNotRegex(text, r'"(?:exec|command)":\s*"luna-app-promptsuite-', tool)
 
     def test_min_python_version_consistent(self) -> None:
         expected = "3.10"
@@ -89,9 +89,9 @@ class ManagedClientTests(unittest.TestCase):
             ("scripts/install.sh", expected_tuple),
             ("scripts/install.ps1", expected_tuple),
             ("scripts/install.cmd", expected_tuple),
-            ("tools/suite/promptsuite/ops.py", f"MIN_PYTHON = {expected_tuple}"),
-            ("tools/estimate/promptsuite_estimate/cli.py", f"MIN_PYTHON = {expected_tuple}"),
-            ("tools/flightlog/promptsuite_flightlog/cli.py", f"MIN_PYTHON = {expected_tuple}"),
+            ("tools/suite/luna_app_promptsuite/ops.py", f"MIN_PYTHON = {expected_tuple}"),
+            ("tools/estimate/luna_app_promptsuite_estimate/cli.py", f"MIN_PYTHON = {expected_tuple}"),
+            ("tools/flightlog/luna_app_promptsuite_flightlog/cli.py", f"MIN_PYTHON = {expected_tuple}"),
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(needle, text, rel)

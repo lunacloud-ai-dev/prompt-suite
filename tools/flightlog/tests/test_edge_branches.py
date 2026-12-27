@@ -1,4 +1,4 @@
-"""Comprehensive edge-case and branch coverage tests for promptsuite_flightlog."""
+"""Comprehensive edge-case and branch coverage tests for luna_app_promptsuite_flightlog."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import (
+from luna_app_promptsuite_flightlog import (
     anchor,
     anchor_push,
     bundle,
@@ -42,8 +42,8 @@ class EdgeBranchTests(unittest.TestCase):
         patcher = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
-                "PROMPTSUITE_SHIELD_HOME": str(self.shield_home),
+                "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
+                "LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(self.shield_home),
                 "CLAUDE_CONFIG_DIR": str(self.claude_dir),
                 "COPILOT_HOME": str(self.copilot_dir),
             },
@@ -98,7 +98,7 @@ class EdgeBranchTests(unittest.TestCase):
         ledger.append_event(flight_id="f1", client="claude-code", kind="user_prompt", actor="user", payload={"prompt": "a"})
         with mock.patch("subprocess.Popen", side_effect=OSError("no proc")):
             anchor._git_publish("/tmp/r", {"seq": 1})
-        with mock.patch("promptsuite_flightlog.anchor.sign_file", side_effect=RuntimeError("bad key")):
+        with mock.patch("luna_app_promptsuite_flightlog.anchor.sign_file", side_effect=RuntimeError("bad key")):
             anchor.write_anchor(push=False, cfg={**config.DEFAULT_CONFIG, "anchor": {"file": str(afile)}, "signing": {"ssh_key": str(k)}})
 
         # anchor_push OSError and _log OSError
@@ -109,7 +109,7 @@ class EdgeBranchTests(unittest.TestCase):
 
     def test_bundle_edges_and_corruption_branches(self) -> None:
         # read_shield_correlation on win32 & errors
-        with mock.patch.object(bundle.sys, "platform", "win32"), mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": "", "LOCALAPPDATA": str(self.root)}):
+        with mock.patch.object(bundle.sys, "platform", "win32"), mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": "", "LOCALAPPDATA": str(self.root)}):
             self.assertEqual(bundle.read_shield_correlation(), [])
         self.shield_home.mkdir(parents=True)
         (self.shield_home / "events.jsonl").write_text("\n{\n[]\n" + json.dumps({"ts": "2026-01-01", "repo": "b"}) + "\n", encoding="utf-8")
@@ -130,7 +130,7 @@ class EdgeBranchTests(unittest.TestCase):
         # create_bundle signing errors
         with self.assertRaises(bundle.BundleError):
             bundle.create_bundle(self.root / "nosig.zip", last=True, sign=True)
-        with mock.patch("promptsuite_flightlog.anchor.sign_file", side_effect=RuntimeError("sign fail")):
+        with mock.patch("luna_app_promptsuite_flightlog.anchor.sign_file", side_effect=RuntimeError("sign fail")):
             with self.assertRaises(bundle.BundleError):
                 bundle.create_bundle(self.root / "errsig.zip", last=True, sign=True, cfg={**config.DEFAULT_CONFIG, "signing": {"ssh_key": "/tmp/k"}})
 
@@ -281,7 +281,7 @@ class EdgeBranchTests(unittest.TestCase):
         # Checkpoints fallback when no segments remain
         ledger._append_checkpoint({"at": "2026-01-01T00:00:00Z", "pruned_from_seq": 1, "pruned_through_seq": 5, "prev_hash": ledger.GENESIS, "chain_hash": "b" * 64, "segments_removed": ["seg-000001.jsonl"]})
         self.assertEqual(ledger.ledger_head(), (5, "b" * 64))
-        with mock.patch("promptsuite_flightlog.ledger.list_segments", return_value=[]):
+        with mock.patch("luna_app_promptsuite_flightlog.ledger.list_segments", return_value=[]):
             self.assertEqual(ledger.ledger_head(), (5, "b" * 64))
         config.checkpoints_path().unlink()
 
@@ -345,7 +345,7 @@ class EdgeBranchTests(unittest.TestCase):
                 "hooks": {
                     "SessionStart": [
                         "stray",
-                        {"hooks": [{"type": "command", "command": "keep"}, {"type": "command", "command": "python3", "args": ["-m", "promptsuite_flightlog", "hook", "claude"]}]},
+                        {"hooks": [{"type": "command", "command": "keep"}, {"type": "command", "command": "python3", "args": ["-m", "luna_app_promptsuite_flightlog", "hook", "claude"]}]},
                     ]
                 }
             }),
@@ -359,7 +359,7 @@ class EdgeBranchTests(unittest.TestCase):
                 "hooks": {
                     "sessionStart": [
                         {"type": "command", "exec": "keep-cp"},
-                        {"type": "command", "exec": "python3", "args": ["-m", "promptsuite_flightlog", "hook", "copilot", "sessionStart"]},
+                        {"type": "command", "exec": "python3", "args": ["-m", "luna_app_promptsuite_flightlog", "hook", "copilot", "sessionStart"]},
                     ]
                 },
             }),
@@ -432,12 +432,12 @@ class EdgeBranchTests(unittest.TestCase):
         self.assertEqual(self._run_cli("hook", "claude", stdin_text="")[0], 0)
 
         # Doctor failure branches: loose perms, dead interpreter, disk > retention, missing ssh-keygen
-        cpath.write_text(json.dumps({"hooks": {"SessionStart": [{"hooks": [{"command": "/nonexistent/python", "args": ["-m", "promptsuite_flightlog"]}]}]}}), encoding="utf-8")
+        cpath.write_text(json.dumps({"hooks": {"SessionStart": [{"hooks": [{"command": "/nonexistent/python", "args": ["-m", "luna_app_promptsuite_flightlog"]}]}]}}), encoding="utf-8")
         cppath.write_text("{bad", encoding="utf-8")
         config.log_error("doc", "recent")
         os.chmod(self.home, 0o755)
         os.chmod(config.config_path(), 0o644)
-        with mock.patch("promptsuite_flightlog.anchor.ssh_keygen_available", return_value=False), mock.patch.object(cli.sys, "version_info", (3, 10, 0)):
+        with mock.patch("luna_app_promptsuite_flightlog.anchor.ssh_keygen_available", return_value=False), mock.patch.object(cli.sys, "version_info", (3, 10, 0)):
             self.assertEqual(self._run_cli("doctor")[0], 1)
         os.chmod(self.home, 0o700)
         os.chmod(config.config_path(), 0o600)
@@ -451,7 +451,7 @@ class EdgeBranchTests(unittest.TestCase):
         cpath.write_text("{bad", encoding="utf-8")
         self.assertEqual(self._run_cli("uninstall")[0], 1)
         cpath.write_text("{}", encoding="utf-8")
-        with mock.patch("promptsuite_flightlog.install.purge_data", side_effect=install.ApplyError("blocked")):
+        with mock.patch("luna_app_promptsuite_flightlog.install.purge_data", side_effect=install.ApplyError("blocked")):
             self.assertEqual(self._run_cli("uninstall", "--purge", "--yes")[0], 1)
 
     def test_remaining_branches(self) -> None:
@@ -483,7 +483,7 @@ class EdgeBranchTests(unittest.TestCase):
         self.assertEqual(self._run_cli("verify")[0], 1)
         with (
             mock.patch(
-                "promptsuite_flightlog.ledger.verify_ledger",
+                "luna_app_promptsuite_flightlog.ledger.verify_ledger",
                 return_value={"ok": False, "events": 1, "problems": ["corrupt"]},
             ),
             mock.patch.object(cli.sys, "version_info", (3, 10, 0)),
@@ -532,8 +532,8 @@ class EdgeBranchTests(unittest.TestCase):
         self.assertEqual(self._run_cli("mark", "unbound")[0], 0)
 
         # bundle shield correlation default linux path & since filter
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": "", "XDG_DATA_HOME": str(self.root / "xdg2")}):
-            sh_dir = self.root / "xdg2" / "promptsuite-shield"
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": "", "XDG_DATA_HOME": str(self.root / "xdg2")}):
+            sh_dir = self.root / "xdg2" / "luna-app-promptsuite-shield"
             sh_dir.mkdir(parents=True)
             (sh_dir / "events.jsonl").write_text(json.dumps({"ts": "2020-01-01", "repo": "r"}) + "\n", encoding="utf-8")
             self.assertEqual(bundle.read_shield_correlation(since="2025-01-01"), [])
@@ -563,10 +563,10 @@ class EdgeBranchTests(unittest.TestCase):
         self.assertTrue(install.apply_copilot()[0])
         cpp.write_text(json.dumps({"version": 1, "hooks": {"sessionStart": "bad"}}), encoding="utf-8")
         self.assertFalse(install.uninstall_copilot()[0])
-        with mock.patch("promptsuite_flightlog.config.unsafe_purge_reason", return_value="blocked"):
+        with mock.patch("luna_app_promptsuite_flightlog.config.unsafe_purge_reason", return_value="blocked"):
             with self.assertRaises(install.ApplyError):
                 install.purge_data()
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "does-not-exist")}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "does-not-exist")}):
             self.assertFalse(install.purge_data())
 
         # anchor.py edges
@@ -649,10 +649,10 @@ class EdgeBranchTests(unittest.TestCase):
         hook._record_git_checkpoint(
             flight_id="f1", client="claude-code", cwd=None, stage="s", cfg={**cfg2, "git_checkpoints": False}
         )
-        with mock.patch("promptsuite_flightlog.hook.filelock.locked", side_effect=OSError("no lock")):
+        with mock.patch("luna_app_promptsuite_flightlog.hook.filelock.locked", side_effect=OSError("no lock")):
             hook._record_gap_marker("ctx", "detail")
         with (
-            mock.patch("promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("boom")),
+            mock.patch("luna_app_promptsuite_flightlog.hook._handle_event", side_effect=RuntimeError("boom")),
             mock.patch("sys.stdout.write", side_effect=OSError("broken pipe")),
         ):
             config.save_config({**config.DEFAULT_CONFIG, "enabled": True, "fail_closed": True})

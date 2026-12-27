@@ -1,4 +1,4 @@
-"""Tests for the promptsuite-estimate command-line interface."""
+"""Tests for the luna-app-promptsuite-estimate command-line interface."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from unittest import mock
 
 from helpers import IsolatedCase
 
-from promptsuite_estimate import __version__, cli, config, install, store
+from luna_app_promptsuite_estimate import __version__, cli, config, install, store
 
 
 class CliCase(IsolatedCase):
@@ -234,7 +234,7 @@ class SetupCommandTests(CliCase):
         self.assertIn("database: db down", out)
 
     def test_version_info_and_help(self) -> None:
-        self.assertEqual(self.run_cli("--version")[1].strip(), f"promptsuite-estimate {__version__}")
+        self.assertEqual(self.run_cli("--version")[1].strip(), f"luna-app-promptsuite-estimate {__version__}")
         rc, out, _ = self.run_cli("--info")
         self.assertIn("Claude Code: not fully installed", out)
         self.run_cli("init", "--apply")
@@ -257,7 +257,7 @@ class SetupCommandTests(CliCase):
         rc, out, _ = self.run_cli("uninstall", "--claude")
         self.assertIn("Claude Code: removed", out)
         self.assertNotIn("Copilot CLI", out)
-        self.assertIn(" pip uninstall promptsuite-estimate", out)
+        self.assertIn(" pip uninstall luna-app-promptsuite-estimate", out)
         rc, out, _ = self.run_cli("uninstall", "--copilot")
         self.assertIn("Copilot CLI: removed", out)
         rc, out, _ = self.run_cli("uninstall")
@@ -278,16 +278,16 @@ class SetupCommandTests(CliCase):
     def test_module_entry_point(self) -> None:
         import runpy
 
-        with mock.patch.object(sys, "argv", ["promptsuite-estimate", "--version"]), contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(sys, "argv", ["luna-app-promptsuite-estimate", "--version"]), contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit) as cm:
-                runpy.run_module("promptsuite_estimate", run_name="__main__")
+                runpy.run_module("luna_app_promptsuite_estimate", run_name="__main__")
         self.assertEqual(cm.exception.code, 0)
 
 
 class AlignmentTests(CliCase):
     def test_short_version_and_info_json(self) -> None:
         rc, out, _ = self.run_cli("-V")
-        self.assertEqual((rc, out.strip()), (0, f"promptsuite-estimate {__version__}"))
+        self.assertEqual((rc, out.strip()), (0, f"luna-app-promptsuite-estimate {__version__}"))
         rc, out, _ = self.run_cli("--info", "--json")
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(out)["version"], __version__)
@@ -348,7 +348,7 @@ class AlignmentTests(CliCase):
         home_dir = self.root / "fakehome"
         home_dir.mkdir()
         (home_dir / "keep.txt").write_text("ok", encoding="utf-8")
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_ESTIMATE_HOME": str(home_dir)}), mock.patch.object(
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_ESTIMATE_HOME": str(home_dir)}), mock.patch.object(
             Path, "home", return_value=home_dir
         ):
             rc, _, err = self.run_cli("uninstall", "--purge", "--yes")

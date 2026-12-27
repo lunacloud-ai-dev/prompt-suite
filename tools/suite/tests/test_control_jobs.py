@@ -10,13 +10,13 @@ from unittest import mock
 
 from _helpers import FakeProc, wait_idle, which_patch
 
-from promptsuite import launcher, registry
-from promptsuite.control import jobs
+from luna_app_promptsuite import launcher, registry
+from luna_app_promptsuite.control import jobs
 
 
 class TestBuildCommand(unittest.TestCase):
     def test_suite_actions(self) -> None:
-        base = launcher.module_argv("promptsuite")
+        base = launcher.module_argv("luna_app_promptsuite")
         self.assertEqual(
             jobs.build_command("install", {"dry_run": True, "force": True, "tools": ["telemetry", "shield"]}),
             [*base, "install", "--installer", "auto", "--dry-run", "--force", "--only", "telemetry,shield"],
@@ -25,7 +25,7 @@ class TestBuildCommand(unittest.TestCase):
             jobs.build_command("upgrade", {"source": "github", "version": "v1.2.3", "repo": "lunacloud-ai-dev/prompt-suite", "apply": True, "installer": "uv"}),
             [*base, "upgrade", "--github", "v1.2.3", "--repo", "lunacloud-ai-dev/prompt-suite", "--installer", "uv", "--apply"],
         )
-        with mock.patch.dict("os.environ", {"PROMPTSUITE_REPO": "org/fork"}):
+        with mock.patch.dict("os.environ", {"LUNA_APP_PROMPTSUITE_REPO": "org/fork"}):
             self.assertEqual(
                 jobs.build_command("install", {"source": "github", "repo": "org/fork"})[len(base) :][:4],
                 ["install", "--github", "--repo", "org/fork"],

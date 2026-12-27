@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_library import config, store, sync
+from luna_app_promptsuite_library import config, store, sync
 
 
 class TestSync(unittest.TestCase):
@@ -18,7 +18,7 @@ class TestSync(unittest.TestCase):
         self.env = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_LIBRARY_HOME": os.path.join(self.tmp.name, "data"),
+                "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": os.path.join(self.tmp.name, "data"),
                 "CLAUDE_CONFIG_DIR": os.path.join(self.tmp.name, "claude"),
                 "COPILOT_HOME": os.path.join(self.tmp.name, "copilot"),
             },

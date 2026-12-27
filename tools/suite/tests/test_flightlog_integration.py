@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from promptsuite import paths, registry, runner
-from promptsuite.control import activity, data, jobs, page
+from luna_app_promptsuite import paths, registry, runner
+from luna_app_promptsuite.control import activity, data, jobs, page
 
 _FLIGHTLOG_SCHEMA = """
 CREATE TABLE flights (
@@ -99,13 +99,13 @@ class TestFlightlogIntegration(unittest.TestCase):
             "XDG_DATA_HOME": str(self.root / "xdg"),
             "CLAUDE_CONFIG_DIR": str(self.root / "claude"),
             "COPILOT_HOME": str(self.root / "copilot"),
-            "PROMPTSUITE_HOME": str(self.root / "suite"),
-            "PROMPTSUITE_TELEMETRY_HOME": str(self.root / "tel"),
-            "PROMPTSUITE_COMPACT_HOME": str(self.root / "cmp"),
-            "PROMPTSUITE_LIBRARY_HOME": str(self.root / "lib"),
-            "PROMPTSUITE_SHIELD_HOME": str(self.root / "shield"),
-            "PROMPTSUITE_ESTIMATE_HOME": str(self.root / "est"),
-            "PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "fl"),
+            "LUNA_APP_PROMPTSUITE_HOME": str(self.root / "suite"),
+            "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": str(self.root / "tel"),
+            "LUNA_APP_PROMPTSUITE_COMPACT_HOME": str(self.root / "cmp"),
+            "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": str(self.root / "lib"),
+            "LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(self.root / "shield"),
+            "LUNA_APP_PROMPTSUITE_ESTIMATE_HOME": str(self.root / "est"),
+            "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.root / "fl"),
         }
         patcher = mock.patch.dict(os.environ, self.env, clear=False)
         patcher.start()
@@ -113,17 +113,17 @@ class TestFlightlogIntegration(unittest.TestCase):
 
     def test_paths_and_bundle_detection(self) -> None:
         self.assertEqual(paths.flightlog_home(), self.root / "fl")
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": ""}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": ""}):
             default = paths.flightlog_home()
-            self.assertTrue(str(default).endswith("promptsuite-flightlog"))
+            self.assertTrue(str(default).endswith("luna-app-promptsuite-flightlog"))
 
         bundle_dir = self.root / "bundle"
         bundle_dir.mkdir()
-        (bundle_dir / "promptsuite_flightlog-1.3.0-py3-none-any.whl").write_text("", encoding="utf-8")
+        (bundle_dir / "luna_app_promptsuite_flightlog-1.3.0-py3-none-any.whl").write_text("", encoding="utf-8")
         self.assertTrue(paths.is_bundle_dir(bundle_dir))
 
     def test_inspect_flightlog_missing_and_corrupt_and_populated(self) -> None:
-        with mock.patch("promptsuite.registry.probe_cli", return_value={"installed": False, "path": None, "version": None}):
+        with mock.patch("luna_app_promptsuite.registry.probe_cli", return_value={"installed": False, "path": None, "version": None}):
             res = registry.inspect_flightlog()
         self.assertEqual(res["tool"], "flightlog")
         self.assertFalse(res["installed"])
@@ -137,7 +137,7 @@ class TestFlightlogIntegration(unittest.TestCase):
         (fl_home / "config.json").write_text("{broken", encoding="utf-8")
         db_file = fl_home / "index.db"
         db_file.write_text("not sqlite", encoding="utf-8")
-        with mock.patch("promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
+        with mock.patch("luna_app_promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
             corrupt_res = registry.inspect_flightlog()
         self.assertTrue(corrupt_res["issues"])
         self.assertEqual(corrupt_res["events_count"], 0)
@@ -157,7 +157,7 @@ class TestFlightlogIntegration(unittest.TestCase):
         (fl_home / "pins.json").write_text(json.dumps({"flights": {"flight-open-1": {}}, "tags": {}}), encoding="utf-8")
         db_file.unlink()
         _write_flightlog_db(db_file, with_rows=True)
-        with mock.patch("promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
+        with mock.patch("luna_app_promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
             ok_res = registry.inspect_flightlog()
         self.assertTrue(ok_res["enabled"])
         self.assertEqual(ok_res["preset"], "forensic")
@@ -184,7 +184,7 @@ class TestFlightlogIntegration(unittest.TestCase):
         # Corrupt / wrong-schema index.db
         fl_home.mkdir(parents=True, exist_ok=True)
         db_file.write_text("corrupt", encoding="utf-8")
-        with mock.patch("promptsuite.control.data._ro_connect", return_value=None):
+        with mock.patch("luna_app_promptsuite.control.data._ro_connect", return_value=None):
             self.assertFalse(data._collect_flightlog(7, mod_off)["available"])
         db_file.unlink()
         conn = sqlite3.connect(str(db_file))
@@ -214,7 +214,7 @@ class TestFlightlogIntegration(unittest.TestCase):
         self.assertIn("Installed (Off)", page._tool_card("flightlog", {**mod_off, "installed": True}))
         self.assertIn("Active", page._tool_card("flightlog", {**mod_on, "version": "1.3.0"}))
 
-        with mock.patch("promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
+        with mock.patch("luna_app_promptsuite.registry.probe_cli", return_value={"installed": True, "path": "x", "version": "1.3.0"}):
             payload = data.collect_dashboard_payload(days=7)
         html_out = page.render_html(payload)
         self.assertIn("Flightlog", html_out)
@@ -224,8 +224,8 @@ class TestFlightlogIntegration(unittest.TestCase):
 
         # Jobs config fields
         with (
-            mock.patch("promptsuite.registry.tool_installed", return_value=True),
-            mock.patch("promptsuite.registry.tool_argv", return_value=["python", "-m", "promptsuite_flightlog"]),
+            mock.patch("luna_app_promptsuite.registry.tool_installed", return_value=True),
+            mock.patch("luna_app_promptsuite.registry.tool_argv", return_value=["python", "-m", "luna_app_promptsuite_flightlog"]),
         ):
             self.assertEqual(
                 jobs.build_command("config", {"key": "flightlog.preset", "value": "forensic"})[-3:],

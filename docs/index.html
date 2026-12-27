@@ -2052,8 +2052,8 @@
       <h2>Download the latest release</h2>
       <p>One archive contains all tools: the suite, telemetry, compact, library, shield, estimate, and flightlog wheels and sdists.</p>
       <ul class="dl">
-        <li><a class="dl-link" href="downloads/promptsuite-{{VERSION}}.zip">promptsuite-{{VERSION}}.zip</a></li>
-        <li><a class="dl-link" href="downloads/promptsuite-{{VERSION}}.tar.gz">promptsuite-{{VERSION}}.tar.gz</a></li>
+        <li><a class="dl-link" href="downloads/luna-app-promptsuite-{{VERSION}}.zip">luna-app-promptsuite-{{VERSION}}.zip</a></li>
+        <li><a class="dl-link" href="downloads/luna-app-promptsuite-{{VERSION}}.tar.gz">luna-app-promptsuite-{{VERSION}}.tar.gz</a></li>
         <li><a class="dl-link" href="downloads/SHA256SUMS">SHA256SUMS</a></li>
       </ul>
       <p class="note">Current version: {{VERSION}} · Released {{RELEASE_DATE}}. These files are always the latest release.</p>
@@ -2078,7 +2078,7 @@
         <details>
           <summary><span class="summary-title">Download</span><span class="summary-meta">the release files</span></summary>
           <div class="details-body">
-            <p>Download <code>promptsuite-{{VERSION}}.zip</code> (or the <code>.tar.gz</code>) and <code>SHA256SUMS</code> into one folder.</p>
+            <p>Download <code>luna-app-promptsuite-{{VERSION}}.zip</code> (or the <code>.tar.gz</code>) and <code>SHA256SUMS</code> into one folder.</p>
           </div>
         </details>
         <details>
@@ -2088,17 +2088,17 @@
             <ul>
               <li>Linux: <code>sha256sum -c SHA256SUMS --ignore-missing</code></li>
               <li>macOS: <code>shasum -a 256 -c SHA256SUMS --ignore-missing</code></li>
-              <li>Windows PowerShell: <code>Get-FileHash .\promptsuite-{{VERSION}}.zip -Algorithm SHA256</code></li>
-              <li>Windows cmd: <code>certutil -hashfile promptsuite-{{VERSION}}.zip SHA256</code></li>
-              <li>Any OS, only Python: <code>python scripts/install.py --verify promptsuite-{{VERSION}}.zip</code> (from a checkout) reads <code>SHA256SUMS</code> next to the zip.</li>
-              <li>Optional provenance: <code>gh attestation verify promptsuite-{{VERSION}}.zip --repo lunacloud-ai-dev/prompt-suite</code>. It only works when GitHub stored an attestation for that release.</li>
+              <li>Windows PowerShell: <code>Get-FileHash .\luna-app-promptsuite-{{VERSION}}.zip -Algorithm SHA256</code></li>
+              <li>Windows cmd: <code>certutil -hashfile luna-app-promptsuite-{{VERSION}}.zip SHA256</code></li>
+              <li>Any OS, only Python: <code>python scripts/install.py --verify luna-app-promptsuite-{{VERSION}}.zip</code> (from a checkout) reads <code>SHA256SUMS</code> next to the zip.</li>
+              <li>Optional provenance: <code>gh attestation verify luna-app-promptsuite-{{VERSION}}.zip --repo lunacloud-ai-dev/prompt-suite</code>. It only works when GitHub stored an attestation for that release.</li>
             </ul>
           </div>
         </details>
         <details>
           <summary><span class="summary-title">Unpack it</span><span class="summary-meta">zip, tar or Expand-Archive</span></summary>
           <div class="details-body">
-            <p>Unpack it: <code>unzip promptsuite-{{VERSION}}.zip</code>, <code>tar -xzf promptsuite-{{VERSION}}.tar.gz</code>, or on Windows <code>Expand-Archive .\promptsuite-{{VERSION}}.zip .</code></p>
+            <p>Unpack it: <code>unzip luna-app-promptsuite-{{VERSION}}.zip</code>, <code>tar -xzf luna-app-promptsuite-{{VERSION}}.tar.gz</code>, or on Windows <code>Expand-Archive .\luna-app-promptsuite-{{VERSION}}.zip .</code></p>
           </div>
         </details>
         <details>
@@ -2122,10 +2122,10 @@
             </button>
             <span class="tip" role="status"></span>
           </span>
-          <pre role="region" aria-labelledby="cap-install-cli" tabindex="0"><code id="code-install-cli">cd promptsuite-{{VERSION}}
+          <pre role="region" aria-labelledby="cap-install-cli" tabindex="0"><code id="code-install-cli">cd luna-app-promptsuite-{{VERSION}}
 python install.py                       # or install.sh / install.ps1 / install.cmd
-python -m promptsuite on &amp;&amp; python -m promptsuite doctor
-python -m promptsuite control --open</code></pre>
+python -m luna_app_promptsuite on &amp;&amp; python -m luna_app_promptsuite doctor
+python -m luna_app_promptsuite control --open</code></pre>
         </div>
       </figure>
 
@@ -2133,7 +2133,7 @@ python -m promptsuite control --open</code></pre>
         <details>
           <summary><span class="summary-title">Upgrade all or uninstall all</span><span class="summary-meta">upgrade or remove all tools</span></summary>
           <div class="details-body">
-          <p>The same script upgrades or removes every tool in one run. Uninstall also removes the hooks and status line for Claude Code and Copilot CLI and the <code>/promptsuite</code> command. Your local data stays.</p>
+          <p>The same script upgrades or removes every tool in one run. Uninstall also removes the hooks and status line for Claude Code and Copilot CLI and the <code>/luna-app-promptsuite</code> command. Your local data stays.</p>
           <figure class="code-block copyable">
             <figcaption id="cap-upgrade-uninstall-all-1" class="code-head">
               <span>Upgrade all or uninstall all</span>
@@ -2186,7 +2186,7 @@ python3 install.py --uninstall --yes --keep-packages   # remove hooks only</code
         <details>
           <summary><span class="summary-title">Repair, upgrade and complete uninstall</span><span class="summary-meta">repair, upgrade or complete uninstall</span></summary>
           <div class="details-body">
-          <p><code>--repair</code> (or <code>r</code> in the menu) compares every installed tool with the release, reinstalls anything missing or modified, deletes stray files inside the packages, and rewrites the hooks and <code>/promptsuite</code> skills for the hosts you choose. <code>--upgrade</code> reinstalls everything and rewrites old-style hooks. <code>--uninstall --yes --purge</code> removes packages, hooks, skills, data and <code>.bak</code> backups, then lists anything left; without <code>--purge</code> your data stays.</p>
+          <p><code>--repair</code> (or <code>r</code> in the menu) compares every installed tool with the release, reinstalls anything missing or modified, deletes stray files inside the packages, and rewrites the hooks and <code>/luna-app-promptsuite</code> skills for the hosts you choose. <code>--upgrade</code> reinstalls everything and rewrites old-style hooks. <code>--uninstall --yes --purge</code> removes packages, hooks, skills, data and <code>.bak</code> backups, then lists anything left; without <code>--purge</code> your data stays.</p>
           <figure class="code-block copyable">
             <figcaption id="cap-installer-repair-1" class="code-head">
               <span>Repair, upgrade and complete uninstall</span>
@@ -2208,7 +2208,7 @@ python3 install.py --uninstall --yes --purge</code></pre>
         <details>
           <summary><span class="summary-title">Turn everything on or off</span><span class="summary-meta">switch every tool on or off</span></summary>
           <div class="details-body">
-          <p>Tools install switched off. Add <code>--enable-all</code> or <code>--disable-all</code> (install and upgrade only) to switch every installed tool in one step, or answer the "Turn all tools on now?" question (default no, because telemetry then records prompts). It runs <code>promptsuite on</code> or <code>off</code>, which applies per tool, not per host. Hints printed by the installer and the tools show the exact Python that was used, so they work even if another <code>python</code> comes first on PATH.</p>
+          <p>Tools install switched off. Add <code>--enable-all</code> or <code>--disable-all</code> (install and upgrade only) to switch every installed tool in one step, or answer the "Turn all tools on now?" question (default no, because telemetry then records prompts). It runs <code>luna_app_promptsuite on</code> or <code>off</code>, which applies per tool, not per host. Hints printed by the installer and the tools show the exact Python that was used, so they work even if another <code>python</code> comes first on PATH.</p>
           <figure class="code-block copyable">
             <figcaption id="cap-installer-enable-1" class="code-head">
               <span>Turn everything on or off</span>
@@ -2225,33 +2225,33 @@ python3 install.py --uninstall --yes --purge</code></pre>
 python3 install.py --upgrade --yes --disable-all</code></pre>
             </div>
           </figure>
-          <p class="note"><strong>Built for IT-managed clients.</strong> No <code>.exe</code> is installed and none is needed: every tool runs as <code>python -m promptsuite_&lt;tool&gt;</code>, and hooks store the absolute Python path, so they also work inside the Copilot CLI sandbox. Hooks never load Python files from the project you have open. No <code>uv</code>, <code>pipx</code> or <code>sha256sum</code> is required. If PowerShell scripts are blocked, use <code>install.cmd</code> or <code>py -3 install.py</code>. Distro Pythons that refuse <code>--user</code> (PEP 668) need a virtualenv: <code>python -m venv .venv</code>, activate it, run the installer again.</p>
+          <p class="note"><strong>Built for IT-managed clients.</strong> No <code>.exe</code> is installed and none is needed: every tool runs as <code>python -m luna_app_promptsuite_&lt;tool&gt;</code>, and hooks store the absolute Python path, so they also work inside the Copilot CLI sandbox. Hooks never load Python files from the project you have open. No <code>uv</code>, <code>pipx</code> or <code>sha256sum</code> is required. If PowerShell scripts are blocked, use <code>install.cmd</code> or <code>py -3 install.py</code>. Distro Pythons that refuse <code>--user</code> (PEP 668) need a virtualenv: <code>python -m venv .venv</code>, activate it, run the installer again.</p>
           </div>
         </details>
         <details>
-          <summary><span class="summary-title">Run any tool from chat: <code>/promptsuite</code></span><span class="summary-meta">one slash command for both hosts</span></summary>
+          <summary><span class="summary-title">Run any tool from chat: <code>/luna-app-promptsuite</code></span><span class="summary-meta">one slash command for both hosts</span></summary>
           <div class="details-body">
-          <p>The installer (or <code>python -m promptsuite init --apply</code>) adds one slash command to Claude Code and Copilot CLI:</p>
+          <p>The installer (or <code>python -m luna_app_promptsuite init --apply</code>) adds one slash command to Claude Code and Copilot CLI:</p>
           <figure class="code-block copyable">
-            <figcaption id="cap-promptsuite-command-1" class="code-head">
-              <span>Run any tool from chat: /promptsuite</span>
+            <figcaption id="cap-luna-app-promptsuite-command-1" class="code-head">
+              <span>Run any tool from chat: /luna-app-promptsuite</span>
             </figcaption>
             <div class="code-body">
               <span class="copy">
-                <button type="button" class="copy-button" command="--copy" commandfor="code-promptsuite-command-1" aria-label="Copy Run any tool from chat: /promptsuite commands">
+                <button type="button" class="copy-button" command="--copy" commandfor="code-luna-app-promptsuite-command-1" aria-label="Copy Run any tool from chat: /luna-app-promptsuite commands">
                   <svg class="ic-copy" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ps-ic-copy"/></svg>
                   <svg class="ic-check" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><use href="#ps-ic-check"/></svg>
                 </button>
                 <span class="tip" role="status"></span>
               </span>
-              <pre role="region" aria-labelledby="cap-promptsuite-command-1" tabindex="0"><code id="code-promptsuite-command-1">/promptsuite shield on
-/promptsuite compact ste on
-/promptsuite estimate doctor
-/promptsuite flightlog verify
-/promptsuite                      # lists the tools</code></pre>
+              <pre role="region" aria-labelledby="cap-luna-app-promptsuite-command-1" tabindex="0"><code id="code-luna-app-promptsuite-command-1">/luna-app-promptsuite shield on
+/luna-app-promptsuite compact ste on
+/luna-app-promptsuite estimate doctor
+/luna-app-promptsuite flightlog verify
+/luna-app-promptsuite                      # lists the tools</code></pre>
             </div>
           </figure>
-          <p class="note">It runs <code>python -m promptsuite run &lt;tool&gt; &lt;command&gt;</code>, which works in any terminal too. Install, upgrade, uninstall and Mission Control stay terminal-only. Read-only commands run in chat; commands that change settings (<code>on</code>, <code>off</code>, <code>config</code>, <code>prune</code>) print the exact command for you to run with <code>!</code> in Claude Code or in a terminal, because the agent sandbox blocks those writes.</p>
+          <p class="note">It runs <code>python -m luna_app_promptsuite run &lt;tool&gt; &lt;command&gt;</code>, which works in any terminal too. Install, upgrade, uninstall and Mission Control stay terminal-only. Read-only commands run in chat; commands that change settings (<code>on</code>, <code>off</code>, <code>config</code>, <code>prune</code>) print the exact command for you to run with <code>!</code> in Claude Code or in a terminal, because the agent sandbox blocks those writes.</p>
           </div>
         </details>
       </div>
@@ -2281,8 +2281,8 @@ python3 install.py --upgrade --yes --disable-all</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-telemetry" tabindex="0"><code id="code-install-telemetry">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_telemetry-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_telemetry --help</code></pre>
+                <pre role="region" aria-labelledby="cap-install-telemetry" tabindex="0"><code id="code-install-telemetry">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_telemetry-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_telemetry --help</code></pre>
               </div>
             </figure>
           </div>
@@ -2304,8 +2304,8 @@ python -m promptsuite_telemetry --help</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-compact" tabindex="0"><code id="code-install-compact">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_compact-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_compact init --apply &amp;&amp; python -m promptsuite_compact on</code></pre>
+                <pre role="region" aria-labelledby="cap-install-compact" tabindex="0"><code id="code-install-compact">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_compact-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_compact init --apply &amp;&amp; python -m luna_app_promptsuite_compact on</code></pre>
               </div>
             </figure>
           </div>
@@ -2327,8 +2327,8 @@ python -m promptsuite_compact init --apply &amp;&amp; python -m promptsuite_comp
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-library" tabindex="0"><code id="code-install-library">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_library-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_library sync --apply &amp;&amp; python -m promptsuite_library list</code></pre>
+                <pre role="region" aria-labelledby="cap-install-library" tabindex="0"><code id="code-install-library">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_library-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_library sync --apply &amp;&amp; python -m luna_app_promptsuite_library list</code></pre>
               </div>
             </figure>
           </div>
@@ -2350,8 +2350,8 @@ python -m promptsuite_library sync --apply &amp;&amp; python -m promptsuite_libr
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-shield" tabindex="0"><code id="code-install-shield">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_shield-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_shield init --apply &amp;&amp; python -m promptsuite_shield on</code></pre>
+                <pre role="region" aria-labelledby="cap-install-shield" tabindex="0"><code id="code-install-shield">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_shield-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_shield init --apply &amp;&amp; python -m luna_app_promptsuite_shield on</code></pre>
               </div>
             </figure>
           </div>
@@ -2373,8 +2373,8 @@ python -m promptsuite_shield init --apply &amp;&amp; python -m promptsuite_shiel
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-estimate" tabindex="0"><code id="code-install-estimate">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_estimate-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_estimate init --apply &amp;&amp; python -m promptsuite_estimate on</code></pre>
+                <pre role="region" aria-labelledby="cap-install-estimate" tabindex="0"><code id="code-install-estimate">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_estimate-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_estimate init --apply &amp;&amp; python -m luna_app_promptsuite_estimate on</code></pre>
               </div>
             </figure>
           </div>
@@ -2396,31 +2396,31 @@ python -m promptsuite_estimate init --apply &amp;&amp; python -m promptsuite_est
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-install-flightlog" tabindex="0"><code id="code-install-flightlog">python -m pip install ./promptsuite-{{VERSION}}/promptsuite_flightlog-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_flightlog init --apply &amp;&amp; python -m promptsuite_flightlog on</code></pre>
+                <pre role="region" aria-labelledby="cap-install-flightlog" tabindex="0"><code id="code-install-flightlog">python -m pip install ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_flightlog-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_flightlog init --apply &amp;&amp; python -m luna_app_promptsuite_flightlog on</code></pre>
               </div>
             </figure>
           </div>
         </details>
 
         <details>
-          <summary><span class="summary-title">Inside <code>promptsuite-{{VERSION}}/</code></span><span class="summary-meta">14 release files</span></summary>
+          <summary><span class="summary-title">Inside <code>luna-app-promptsuite-{{VERSION}}/</code></span><span class="summary-meta">14 release files</span></summary>
           <div class="details-body">
             <ul>
-              <li><code>promptsuite-{{VERSION}}-py3-none-any.whl</code>: unified suite CLI (install this)</li>
-              <li><code>promptsuite-{{VERSION}}.tar.gz</code>: unified suite CLI source</li>
-              <li><code>promptsuite_telemetry-{{VERSION}}-py3-none-any.whl</code>: telemetry program (install this)</li>
-              <li><code>promptsuite_telemetry-{{VERSION}}.tar.gz</code>: telemetry source</li>
-              <li><code>promptsuite_compact-{{VERSION}}-py3-none-any.whl</code>: compact program (install this)</li>
-              <li><code>promptsuite_compact-{{VERSION}}.tar.gz</code>: compact source</li>
-              <li><code>promptsuite_library-{{VERSION}}-py3-none-any.whl</code>: library program (install this)</li>
-              <li><code>promptsuite_library-{{VERSION}}.tar.gz</code>: library source</li>
-              <li><code>promptsuite_shield-{{VERSION}}-py3-none-any.whl</code>: shield program (install this)</li>
-              <li><code>promptsuite_shield-{{VERSION}}.tar.gz</code>: shield source</li>
-              <li><code>promptsuite_estimate-{{VERSION}}-py3-none-any.whl</code>: estimate program (install this)</li>
-              <li><code>promptsuite_estimate-{{VERSION}}.tar.gz</code>: estimate source</li>
-              <li><code>promptsuite_flightlog-{{VERSION}}-py3-none-any.whl</code>: flightlog program (install this)</li>
-              <li><code>promptsuite_flightlog-{{VERSION}}.tar.gz</code>: flightlog source</li>
+              <li><code>luna_app_promptsuite-{{VERSION}}-py3-none-any.whl</code>: unified suite CLI (install this)</li>
+              <li><code>luna_app_promptsuite-{{VERSION}}.tar.gz</code>: unified suite CLI source</li>
+              <li><code>luna_app_promptsuite_telemetry-{{VERSION}}-py3-none-any.whl</code>: telemetry program (install this)</li>
+              <li><code>luna_app_promptsuite_telemetry-{{VERSION}}.tar.gz</code>: telemetry source</li>
+              <li><code>luna_app_promptsuite_compact-{{VERSION}}-py3-none-any.whl</code>: compact program (install this)</li>
+              <li><code>luna_app_promptsuite_compact-{{VERSION}}.tar.gz</code>: compact source</li>
+              <li><code>luna_app_promptsuite_library-{{VERSION}}-py3-none-any.whl</code>: library program (install this)</li>
+              <li><code>luna_app_promptsuite_library-{{VERSION}}.tar.gz</code>: library source</li>
+              <li><code>luna_app_promptsuite_shield-{{VERSION}}-py3-none-any.whl</code>: shield program (install this)</li>
+              <li><code>luna_app_promptsuite_shield-{{VERSION}}.tar.gz</code>: shield source</li>
+              <li><code>luna_app_promptsuite_estimate-{{VERSION}}-py3-none-any.whl</code>: estimate program (install this)</li>
+              <li><code>luna_app_promptsuite_estimate-{{VERSION}}.tar.gz</code>: estimate source</li>
+              <li><code>luna_app_promptsuite_flightlog-{{VERSION}}-py3-none-any.whl</code>: flightlog program (install this)</li>
+              <li><code>luna_app_promptsuite_flightlog-{{VERSION}}.tar.gz</code>: flightlog source</li>
             </ul>
           </div>
         </details>
@@ -2459,31 +2459,31 @@ python -m promptsuite_flightlog init --apply &amp;&amp; python -m promptsuite_fl
                   <span class="tip" role="status"></span>
                 </span>
                 <pre role="region" aria-labelledby="cap-upgrade-all" tabindex="0"><code id="code-upgrade-all"># Unified Suite CLI (upgrades all tools + refreshes hooks and sync)
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite-{{VERSION}}-py3-none-any.whl
-python -m promptsuite upgrade --from ./promptsuite-{{VERSION}} --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite upgrade --from ./luna-app-promptsuite-{{VERSION}} --apply
 # Telemetry
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_telemetry-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_telemetry init --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_telemetry-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_telemetry init --apply
 # Compact
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_compact-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_compact init --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_compact-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_compact init --apply
 # Library
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_library-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_library sync --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_library-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_library sync --apply
 # Shield
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_shield-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_shield init --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_shield-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_shield init --apply
 # Estimate
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_estimate-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_estimate init --apply
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_estimate-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_estimate init --apply
 # Flightlog
-python -m pip install --force-reinstall ./promptsuite-{{VERSION}}/promptsuite_flightlog-{{VERSION}}-py3-none-any.whl
-python -m promptsuite_flightlog init --apply</code></pre>
+python -m pip install --force-reinstall ./luna-app-promptsuite-{{VERSION}}/luna_app_promptsuite_flightlog-{{VERSION}}-py3-none-any.whl
+python -m luna_app_promptsuite_flightlog init --apply</code></pre>
               </div>
             </figure>
 
             <ul class="callout-notes">
-              <li>Upgrading from a release before the <strong>promptsuite</strong> rename: run <code>python scripts/install.py --upgrade</code> from the new release. It finds the old <code>prompt-*</code> install, removes its hooks, Copilot hook files and packages, and moves your <code>prompt-*</code> data folders to <code>promptsuite-*</code> (it asks first). There is no compatibility layer: old commands, <code>PROMPT_*</code> environment variables and hook entries stop working.</li>
+              <li>Upgrading from a release before the <strong>luna_app_promptsuite</strong> rename: run <code>python scripts/install.py --upgrade</code> from the new release. It finds the old <code>prompt-*</code> install, removes its hooks, Copilot hook files and packages, and moves your <code>prompt-*</code> data folders to <code>luna-app-promptsuite-*</code> (it asks first). There is no compatibility layer: old commands, <code>PROMPT_*</code> environment variables and hook entries stop working.</li>
               <li>Prompt Router was removed. If you installed it, run <code>/plugin uninstall prompt-router@prompt-suite</code> in Claude Code or <code>copilot plugin uninstall prompt-router</code> in Copilot CLI (see <a href="#removed-router">Prompt Router was removed</a>).</li>
               <li>Use <code>--force</code>: the suite numbering restarted at 1.0.0, so a plain upgrade can skip the new release. The telemetry database upgrades itself on first use; your data is kept.</li>
             </ul>
@@ -2507,8 +2507,8 @@ python -m promptsuite_flightlog init --apply</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-cli" tabindex="0"><code id="code-uninstall-cli">python -m promptsuite uninstall
-python -m pip uninstall promptsuite</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-cli" tabindex="0"><code id="code-uninstall-cli">python -m luna_app_promptsuite uninstall
+python -m pip uninstall luna_app_promptsuite</code></pre>
               </div>
             </figure>
           </div>
@@ -2522,7 +2522,7 @@ python -m pip uninstall promptsuite</code></pre>
               <li>Claude Code: <code>/plugin uninstall prompt-router@prompt-suite</code></li>
               <li>Copilot CLI: <code>copilot plugin uninstall prompt-router</code></li>
               <li>Started it with <code>--plugin-dir</code>? Stop passing that flag (also in shell aliases) and delete the extracted router folder.</li>
-              <li><code>python -m promptsuite uninstall</code> and <code>python -m promptsuite doctor</code> detect and clean up what they can: they remove the old <code>router/</code> stage directory and print the two commands above if plugin leftovers are found.</li>
+              <li><code>python -m luna_app_promptsuite uninstall</code> and <code>python -m luna_app_promptsuite doctor</code> detect and clean up what they can: they remove the old <code>router/</code> stage directory and print the two commands above if plugin leftovers are found.</li>
             </ul>
           </div>
         </details>
@@ -2530,7 +2530,7 @@ python -m pip uninstall promptsuite</code></pre>
         <details>
           <summary><span class="summary-title">Uninstall — PromptSuite Telemetry</span><span class="summary-meta">remove hooks first, then program</span></summary>
           <div class="details-body">
-            <p>Remove the hooks first, then the program. <code>python -m promptsuite_telemetry uninstall</code> removes the hooks from Claude Code and GitHub Copilot, whichever are installed, and keeps your data.</p>
+            <p>Remove the hooks first, then the program. <code>python -m luna_app_promptsuite_telemetry uninstall</code> removes the hooks from Claude Code and GitHub Copilot, whichever are installed, and keeps your data.</p>
             <figure class="code-block copyable">
               <figcaption id="cap-uninstall-telemetry" class="code-head"><span>PromptSuite Telemetry uninstall</span></figcaption>
               <div class="code-body">
@@ -2541,12 +2541,12 @@ python -m pip uninstall promptsuite</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-telemetry" tabindex="0"><code id="code-uninstall-telemetry">python -m promptsuite_telemetry uninstall
-python -m pip uninstall promptsuite-telemetry</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-telemetry" tabindex="0"><code id="code-uninstall-telemetry">python -m luna_app_promptsuite_telemetry uninstall
+python -m pip uninstall luna-app-promptsuite-telemetry</code></pre>
               </div>
             </figure>
             <div class="callout-warn">
-              <p><strong>Optional, permanent:</strong> <code>python -m promptsuite_telemetry uninstall --purge</code> (it asks you to type DELETE) or deleting the data folder (<code>~/.local/share/promptsuite-telemetry</code>, <code>%LOCALAPPDATA%\promptsuite-telemetry</code> on Windows) destroys every recorded prompt and the evidence of who ran what. Run <code>python -m promptsuite_telemetry export</code> first if you may need it. Leaving the folder is harmless.</p>
+              <p><strong>Optional, permanent:</strong> <code>python -m luna_app_promptsuite_telemetry uninstall --purge</code> (it asks you to type DELETE) or deleting the data folder (<code>~/.local/share/luna-app-promptsuite-telemetry</code>, <code>%LOCALAPPDATA%\luna-app-promptsuite-telemetry</code> on Windows) destroys every recorded prompt and the evidence of who ran what. Run <code>python -m luna_app_promptsuite_telemetry export</code> first if you may need it. Leaving the folder is harmless.</p>
             </div>
           </div>
         </details>
@@ -2565,8 +2565,8 @@ python -m pip uninstall promptsuite-telemetry</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-compact" tabindex="0"><code id="code-uninstall-compact">python -m promptsuite_compact uninstall
-python -m pip uninstall promptsuite-compact</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-compact" tabindex="0"><code id="code-uninstall-compact">python -m luna_app_promptsuite_compact uninstall
+python -m pip uninstall luna-app-promptsuite-compact</code></pre>
               </div>
             </figure>
           </div>
@@ -2586,8 +2586,8 @@ python -m pip uninstall promptsuite-compact</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-library" tabindex="0"><code id="code-uninstall-library">python -m promptsuite_library uninstall
-python -m pip uninstall promptsuite-library</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-library" tabindex="0"><code id="code-uninstall-library">python -m luna_app_promptsuite_library uninstall
+python -m pip uninstall luna-app-promptsuite-library</code></pre>
               </div>
             </figure>
           </div>
@@ -2607,8 +2607,8 @@ python -m pip uninstall promptsuite-library</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-shield" tabindex="0"><code id="code-uninstall-shield">python -m promptsuite_shield uninstall
-python -m pip uninstall promptsuite-shield</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-shield" tabindex="0"><code id="code-uninstall-shield">python -m luna_app_promptsuite_shield uninstall
+python -m pip uninstall luna-app-promptsuite-shield</code></pre>
               </div>
             </figure>
           </div>
@@ -2628,8 +2628,8 @@ python -m pip uninstall promptsuite-shield</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-estimate" tabindex="0"><code id="code-uninstall-estimate">python -m promptsuite_estimate uninstall
-python -m pip uninstall promptsuite-estimate</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-estimate" tabindex="0"><code id="code-uninstall-estimate">python -m luna_app_promptsuite_estimate uninstall
+python -m pip uninstall luna-app-promptsuite-estimate</code></pre>
               </div>
             </figure>
           </div>
@@ -2649,8 +2649,8 @@ python -m pip uninstall promptsuite-estimate</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-uninstall-flightlog" tabindex="0"><code id="code-uninstall-flightlog">python -m promptsuite_flightlog uninstall
-python -m pip uninstall promptsuite-flightlog</code></pre>
+                <pre role="region" aria-labelledby="cap-uninstall-flightlog" tabindex="0"><code id="code-uninstall-flightlog">python -m luna_app_promptsuite_flightlog uninstall
+python -m pip uninstall luna-app-promptsuite-flightlog</code></pre>
               </div>
             </figure>
           </div>
@@ -2663,7 +2663,7 @@ python -m pip uninstall promptsuite-flightlog</code></pre>
     <section id="how-to-use" tabindex="-1" class="doc-section deferred-section howto">
       <h2>How to use</h2>
         <p class="lead-sm">Every tool is a plain Python command. Copy a block with the copy button and run it in a terminal.</p>
-        <p class="note">Use the same Python that installed PromptSuite. If <code>python</code> points elsewhere, use the absolute path the installer printed, or <code>python3</code>. Every tool also works from Claude Code or Copilot CLI through <code>/promptsuite</code>.</p>
+        <p class="note">Use the same Python that installed PromptSuite. If <code>python</code> points elsewhere, use the absolute path the installer printed, or <code>python3</code>. Every tool also works from Claude Code or Copilot CLI through <code>/luna-app-promptsuite</code>.</p>
         <details class="install-details howto-group" id="howto-general">
           <summary><span class="summary-title">General</span><span class="summary-meta">4 steps: on/off, status, chat, VS Code</span></summary>
           <div class="install-body">
@@ -2671,28 +2671,28 @@ python -m pip uninstall promptsuite-flightlog</code></pre>
             <li>
               <strong>Turn tools on or off</strong>
               <p>Installed tools start switched off. Turn every tool on at once, or one tool at a time.</p>
-              <pre tabindex="0"><code>python -m promptsuite on             # every installed tool
-python -m promptsuite_shield on      # one tool
-python -m promptsuite off            # switch everything off again</code></pre>
+              <pre tabindex="0"><code>python -m luna_app_promptsuite on             # every installed tool
+python -m luna_app_promptsuite_shield on      # one tool
+python -m luna_app_promptsuite off            # switch everything off again</code></pre>
             </li>
             <li>
               <strong>Check status and health</strong>
               <p><code>status</code> shows every tool on or off. <code>doctor</code> checks Python, PATH, versions, hooks and your VS Code setup (read-only, prints snippets to add by hand).</p>
-              <pre tabindex="0"><code>python -m promptsuite status
-python -m promptsuite doctor</code></pre>
+              <pre tabindex="0"><code>python -m luna_app_promptsuite status
+python -m luna_app_promptsuite doctor</code></pre>
             </li>
             <li>
               <strong>Run tools from Claude Code or Copilot CLI</strong>
               <p>Read-only commands run in chat. Commands that change settings print the exact command for you to run with <code>!</code>.</p>
-              <pre tabindex="0"><code>/promptsuite                        # list the tools
-/promptsuite estimate doctor        # read-only: run in chat
-/promptsuite flightlog verify       # read-only: run in chat
-/promptsuite shield on              # prints a ! command to run</code></pre>
+              <pre tabindex="0"><code>/luna-app-promptsuite                        # list the tools
+/luna-app-promptsuite estimate doctor        # read-only: run in chat
+/luna-app-promptsuite flightlog verify       # read-only: run in chat
+/luna-app-promptsuite shield on              # prints a ! command to run</code></pre>
             </li>
             <li>
               <strong>Use it in VS Code</strong>
               <p>The Claude Code extension shares <code>~/.claude/settings.json</code> with the CLI, so the same hooks apply there. Copilot Chat in agent mode reads <code>~/.copilot/hooks/</code>, which the installer writes too. VS Code calls agent hooks a preview feature. Run <code>doctor</code> in the VS Code terminal for a read-only check of your VS Code settings. PromptSuite never edits VS Code settings. Not yet verified in a running VS Code.</p>
-              <pre tabindex="0"><code>python -m promptsuite doctor        # includes a VS Code section</code></pre>
+              <pre tabindex="0"><code>python -m luna_app_promptsuite doctor        # includes a VS Code section</code></pre>
             </li>
           </ol>
           </div>
@@ -2714,9 +2714,9 @@ python -m promptsuite doctor</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-suite-setup" tabindex="0"><code id="code-use-suite-setup">python -m promptsuite init --apply        # write hooks, the /promptsuite skill and synced library files
-python -m promptsuite status              # read-only view of every tool
-python -m promptsuite doctor              # check Python, PATH, versions and hooks</code></pre>
+                <pre role="region" aria-labelledby="cap-use-suite-setup" tabindex="0"><code id="code-use-suite-setup">python -m luna_app_promptsuite init --apply        # write hooks, the /luna-app-promptsuite skill and synced library files
+python -m luna_app_promptsuite status              # read-only view of every tool
+python -m luna_app_promptsuite doctor              # check Python, PATH, versions and hooks</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2730,14 +2730,14 @@ python -m promptsuite doctor              # check Python, PATH, versions and hoo
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-suite-daily" tabindex="0"><code id="code-use-suite-daily">python -m promptsuite on                  # enable recording, compaction, shield, estimate and flightlog hooks
-python -m promptsuite on --guard --max-tokens 2000   # also block oversized pastes (Compact)
-python -m promptsuite off                 # pause everything; hooks stay installed
-python -m promptsuite doctor --strict     # exit 1 on any problem, for CI
-python -m promptsuite control --open      # Mission Control in your browser
-python -m promptsuite control --tui       # the same controls in your terminal
-python -m promptsuite control --snapshot out.html   # static, read-only HTML snapshot
-python -m promptsuite -V                  # print the suite version</code></pre>
+                <pre role="region" aria-labelledby="cap-use-suite-daily" tabindex="0"><code id="code-use-suite-daily">python -m luna_app_promptsuite on                  # enable recording, compaction, shield, estimate and flightlog hooks
+python -m luna_app_promptsuite on --guard --max-tokens 2000   # also block oversized pastes (Compact)
+python -m luna_app_promptsuite off                 # pause everything; hooks stay installed
+python -m luna_app_promptsuite doctor --strict     # exit 1 on any problem, for CI
+python -m luna_app_promptsuite control --open      # Mission Control in your browser
+python -m luna_app_promptsuite control --tui       # the same controls in your terminal
+python -m luna_app_promptsuite control --snapshot out.html   # static, read-only HTML snapshot
+python -m luna_app_promptsuite -V                  # print the suite version</code></pre>
               </div>
             </figure>
           <ul>
@@ -2759,9 +2759,9 @@ python -m promptsuite -V                  # print the suite version</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-telemetry-setup" tabindex="0"><code id="code-use-telemetry-setup">python -m promptsuite_telemetry init --apply   # create the database and merge Claude Code and Copilot CLI hooks
-python -m promptsuite_telemetry on              # start recording (off by default)
-python -m promptsuite_telemetry doctor          # check hooks, OTel files, permissions and budgets</code></pre>
+                <pre role="region" aria-labelledby="cap-use-telemetry-setup" tabindex="0"><code id="code-use-telemetry-setup">python -m luna_app_promptsuite_telemetry init --apply   # create the database and merge Claude Code and Copilot CLI hooks
+python -m luna_app_promptsuite_telemetry on              # start recording (off by default)
+python -m luna_app_promptsuite_telemetry doctor          # check hooks, OTel files, permissions and budgets</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2775,21 +2775,21 @@ python -m promptsuite_telemetry doctor          # check hooks, OTel files, permi
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-telemetry-daily" tabindex="0"><code id="code-use-telemetry-daily">python -m promptsuite_telemetry tail -n 20             # recent prompts with tokens and latency
-python -m promptsuite_telemetry stats --days 7 --by model   # totals by day, repo, model or client
-python -m promptsuite_telemetry show last               # one prompt in detail, with its model calls
-python -m promptsuite_telemetry tools --days 7          # tool calls: count, failures, prompts
-python -m promptsuite_telemetry timeline &lt;session_id&gt;   # one session: prompts, model calls, tools
-python -m promptsuite_telemetry feedback last 4 --note "clear answer"   # rate a prompt 1 to 5
-python -m promptsuite_telemetry budget set --daily 2M --monthly 40M      # local usage limits
-python -m promptsuite_telemetry budget show --exit-code  # exit 1 when a budget is exceeded
-python -m promptsuite_telemetry alerts --days 1 --exit-code   # prompts far above your own baseline
-python -m promptsuite_telemetry dashboard -o report.html   # self-contained HTML report
-python -m promptsuite_telemetry summary --days 7 --format md  # readable summary, no SQLite tools needed
-python -m promptsuite_telemetry pr-summary --format md        # AI usage for a PR description
-python -m promptsuite_telemetry sql "SELECT model, SUM(input_tokens) FROM v_llm_calls GROUP BY model" --format md
-python -m promptsuite_telemetry verify                        # check the hash chain and anchors
-python -m promptsuite_telemetry prune --older-than 90 --dry-run   # preview; add --yes to delete</code></pre>
+                <pre role="region" aria-labelledby="cap-use-telemetry-daily" tabindex="0"><code id="code-use-telemetry-daily">python -m luna_app_promptsuite_telemetry tail -n 20             # recent prompts with tokens and latency
+python -m luna_app_promptsuite_telemetry stats --days 7 --by model   # totals by day, repo, model or client
+python -m luna_app_promptsuite_telemetry show last               # one prompt in detail, with its model calls
+python -m luna_app_promptsuite_telemetry tools --days 7          # tool calls: count, failures, prompts
+python -m luna_app_promptsuite_telemetry timeline &lt;session_id&gt;   # one session: prompts, model calls, tools
+python -m luna_app_promptsuite_telemetry feedback last 4 --note "clear answer"   # rate a prompt 1 to 5
+python -m luna_app_promptsuite_telemetry budget set --daily 2M --monthly 40M      # local usage limits
+python -m luna_app_promptsuite_telemetry budget show --exit-code  # exit 1 when a budget is exceeded
+python -m luna_app_promptsuite_telemetry alerts --days 1 --exit-code   # prompts far above your own baseline
+python -m luna_app_promptsuite_telemetry dashboard -o report.html   # self-contained HTML report
+python -m luna_app_promptsuite_telemetry summary --days 7 --format md  # readable summary, no SQLite tools needed
+python -m luna_app_promptsuite_telemetry pr-summary --format md        # AI usage for a PR description
+python -m luna_app_promptsuite_telemetry sql "SELECT model, SUM(input_tokens) FROM v_llm_calls GROUP BY model" --format md
+python -m luna_app_promptsuite_telemetry verify                        # check the hash chain and anchors
+python -m luna_app_promptsuite_telemetry prune --older-than 90 --dry-run   # preview; add --yes to delete</code></pre>
               </div>
             </figure>
           <h4>What is recorded (and what is not)</h4>
@@ -2798,11 +2798,11 @@ python -m promptsuite_telemetry prune --older-than 90 --dry-run   # preview; add
                         <li><strong>Recorded:</strong> Claude Code (terminal, IDE extensions and the desktop app's Claude Code all use the hooks in <code>~/.claude/settings.json</code>) and GitHub Copilot CLI.</li>
                         <li><strong>Not recorded:</strong> claude.ai in the browser, the desktop app's plain chat, Claude Code on the web and other cloud or remote sessions, Copilot in the browser or IDE chat without the CLI hooks, and anything on another machine.</li>
                         <li><strong>Copilot tokens</strong> need <code>COPILOT_OTEL_FILE_EXPORTER_PATH</code>. Without it, prompts still appear after about 10 minutes, without token data.</li>
-                        <li><strong>30-second check:</strong> <code>claude -p "say hi"</code>, then <code>python -m promptsuite_telemetry tail</code>; if it is empty, run <code>python -m promptsuite_telemetry doctor</code>.</li>
+                        <li><strong>30-second check:</strong> <code>claude -p "say hi"</code>, then <code>python -m luna_app_promptsuite_telemetry tail</code>; if it is empty, run <code>python -m luna_app_promptsuite_telemetry doctor</code>.</li>
                       </ul>
                       <p class="note">Everything stays on your machine in a local SQLite file; prompt previews are redacted and optional. It is local evidence, not a tamper-proof audit log. Copilot OTel export, VS Code, the status line and MCP need a few extra manual settings.</p>
           <ul>
-            <li>Each session stores the user name: <code>PROMPTSUITE_TELEMETRY_USER</code> if set, otherwise the OS login.</li>
+            <li>Each session stores the user name: <code>LUNA_APP_PROMPTSUITE_TELEMETRY_USER</code> if set, otherwise the OS login.</li>
             <li>Run <code>verify</code> after upgrading, then <code>anchor set --file anchors.jsonl</code> to copy the latest chain hash to a synced or shared drive.</li>
           </ul>
         </article>
@@ -2820,9 +2820,9 @@ python -m promptsuite_telemetry prune --older-than 90 --dry-run   # preview; add
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-compact-setup" tabindex="0"><code id="code-use-compact-setup">python -m promptsuite_compact init --apply   # create the database; add PreToolUse and guardrail hooks
-python -m promptsuite_compact on              # enable command compaction (off by default)
-python -m promptsuite_compact doctor          # verify hooks and database</code></pre>
+                <pre role="region" aria-labelledby="cap-use-compact-setup" tabindex="0"><code id="code-use-compact-setup">python -m luna_app_promptsuite_compact init --apply   # create the database; add PreToolUse and guardrail hooks
+python -m luna_app_promptsuite_compact on              # enable command compaction (off by default)
+python -m luna_app_promptsuite_compact doctor          # verify hooks and database</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2836,16 +2836,16 @@ python -m promptsuite_compact doctor          # verify hooks and database</code>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-compact-daily" tabindex="0"><code id="code-use-compact-daily">python -m promptsuite_compact run -- pytest -q        # compacted output; the exit code is kept
-python -m promptsuite_compact run --raw -- git status  # bypass compaction for one run
-python -m promptsuite_compact raw --list               # failed commands with saved full output
-python -m promptsuite_compact raw                      # print the latest failure in full
-cat build.log | python -m promptsuite_compact text --stats   # compact stdin; savings to stderr
-python -m promptsuite_compact text -f big.log --preset aggressive --diff
-python -m promptsuite_compact clip --stats             # compact the clipboard in place
-python -m promptsuite_compact config preset safe       # safe | balanced | aggressive
-python -m promptsuite_compact guard on --max-tokens 2000   # oversized-paste guardrail
-python -m promptsuite_compact stats --days 7 --by command  # token-savings totals</code></pre>
+                <pre role="region" aria-labelledby="cap-use-compact-daily" tabindex="0"><code id="code-use-compact-daily">python -m luna_app_promptsuite_compact run -- pytest -q        # compacted output; the exit code is kept
+python -m luna_app_promptsuite_compact run --raw -- git status  # bypass compaction for one run
+python -m luna_app_promptsuite_compact raw --list               # failed commands with saved full output
+python -m luna_app_promptsuite_compact raw                      # print the latest failure in full
+cat build.log | python -m luna_app_promptsuite_compact text --stats   # compact stdin; savings to stderr
+python -m luna_app_promptsuite_compact text -f big.log --preset aggressive --diff
+python -m luna_app_promptsuite_compact clip --stats             # compact the clipboard in place
+python -m luna_app_promptsuite_compact config preset safe       # safe | balanced | aggressive
+python -m luna_app_promptsuite_compact guard on --max-tokens 2000   # oversized-paste guardrail
+python -m luna_app_promptsuite_compact stats --days 7 --by command  # token-savings totals</code></pre>
               </div>
             </figure>
           <ul>
@@ -2867,9 +2867,9 @@ python -m promptsuite_compact stats --days 7 --by command  # token-savings total
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-library-setup" tabindex="0"><code id="code-use-library-setup">python -m promptsuite_library list                  # resolved templates: project, user, then built-ins
-python -m promptsuite_library sync --apply           # write skills (Claude) and prompts (Copilot)
-python -m promptsuite_library doctor                 # templates, lint status and synced files</code></pre>
+                <pre role="region" aria-labelledby="cap-use-library-setup" tabindex="0"><code id="code-use-library-setup">python -m luna_app_promptsuite_library list                  # resolved templates: project, user, then built-ins
+python -m luna_app_promptsuite_library sync --apply           # write skills (Claude) and prompts (Copilot)
+python -m luna_app_promptsuite_library doctor                 # templates, lint status and synced files</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2883,18 +2883,18 @@ python -m promptsuite_library doctor                 # templates, lint status an
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-library-daily" tabindex="0"><code id="code-use-library-daily">python -m promptsuite_library show code-review               # metadata, variables and body
-git diff | python -m promptsuite_library render code-review --stdin-var diff
-python -m promptsuite_library render code-review --var focus="races" --clip   # fill and copy
-python -m promptsuite_library new my-check --scope project --title "My check" --description "..." --tags review,security
-python -m promptsuite_library lint --strict           # frontmatter, conditionals, variables, token budgets
-python -m promptsuite_library sync --apply --target project --prune   # project files; remove stale managed ones
-python -m promptsuite_library export team.tar.gz --scope project      # share offline
-python -m promptsuite_library import team.tar.gz --scope project</code></pre>
+                <pre role="region" aria-labelledby="cap-use-library-daily" tabindex="0"><code id="code-use-library-daily">python -m luna_app_promptsuite_library show code-review               # metadata, variables and body
+git diff | python -m luna_app_promptsuite_library render code-review --stdin-var diff
+python -m luna_app_promptsuite_library render code-review --var focus="races" --clip   # fill and copy
+python -m luna_app_promptsuite_library new my-check --scope project --title "My check" --description "..." --tags review,security
+python -m luna_app_promptsuite_library lint --strict           # frontmatter, conditionals, variables, token budgets
+python -m luna_app_promptsuite_library sync --apply --target project --prune   # project files; remove stale managed ones
+python -m luna_app_promptsuite_library export team.tar.gz --scope project      # share offline
+python -m luna_app_promptsuite_library import team.tar.gz --scope project</code></pre>
               </div>
             </figure>
           <ul>
-            <li>Layers: project (<code>.promptsuite-library/</code>) overrides user templates, which override the built-in starter templates.</li>
+            <li>Layers: project (<code>.luna-app-promptsuite-library/</code>) overrides user templates, which override the built-in starter templates.</li>
             <li>Hand-written skills and prompts are never overwritten. Use <code>--force</code> only when you mean to replace unmanaged files at the target paths.</li>
           </ul>
         </article>
@@ -2912,9 +2912,9 @@ python -m promptsuite_library import team.tar.gz --scope project</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-shield-setup" tabindex="0"><code id="code-use-shield-setup">python -m promptsuite_shield init --apply   # create config; write prompt and tool-call hooks
-python -m promptsuite_shield on              # enable shielding (off by default)
-python -m promptsuite_shield doctor          # config, hooks, PATH and sandbox health</code></pre>
+                <pre role="region" aria-labelledby="cap-use-shield-setup" tabindex="0"><code id="code-use-shield-setup">python -m luna_app_promptsuite_shield init --apply   # create config; write prompt and tool-call hooks
+python -m luna_app_promptsuite_shield on              # enable shielding (off by default)
+python -m luna_app_promptsuite_shield doctor          # config, hooks, PATH and sandbox health</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2928,18 +2928,18 @@ python -m promptsuite_shield doctor          # config, hooks, PATH and sandbox h
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-shield-daily" tabindex="0"><code id="code-use-shield-daily">python -m promptsuite_shield scan .                       # scan files; exit 1 on findings
-python -m promptsuite_shield scan --staged                  # pre-commit: added lines of the staged diff
-python -m promptsuite_shield scan src/ --sarif              # SARIF 2.1.0 for CI code scanning
-cat app.log | python -m promptsuite_shield scan             # read stdin
-python -m promptsuite_shield redact leak.log -o clean.log   # redacted copy, mode 0600
-python -m promptsuite_shield clip --dry-run                 # preview clipboard redaction
-python -m promptsuite_shield rules list                     # active detection rules
-python -m promptsuite_shield allow add --rule &lt;rule_id&gt; --path 'tests/fixtures/**'
-python -m promptsuite_shield config preset strict           # safe | balanced | strict
-python -m promptsuite_shield stats --days 7 --by rule       # what was caught, by rule
-python -m promptsuite_shield tail -n 20                     # recent events
-python -m promptsuite_shield prune --older-than 30 --dry-run   # preview old events</code></pre>
+                <pre role="region" aria-labelledby="cap-use-shield-daily" tabindex="0"><code id="code-use-shield-daily">python -m luna_app_promptsuite_shield scan .                       # scan files; exit 1 on findings
+python -m luna_app_promptsuite_shield scan --staged                  # pre-commit: added lines of the staged diff
+python -m luna_app_promptsuite_shield scan src/ --sarif              # SARIF 2.1.0 for CI code scanning
+cat app.log | python -m luna_app_promptsuite_shield scan             # read stdin
+python -m luna_app_promptsuite_shield redact leak.log -o clean.log   # redacted copy, mode 0600
+python -m luna_app_promptsuite_shield clip --dry-run                 # preview clipboard redaction
+python -m luna_app_promptsuite_shield rules list                     # active detection rules
+python -m luna_app_promptsuite_shield allow add --rule &lt;rule_id&gt; --path 'tests/fixtures/**'
+python -m luna_app_promptsuite_shield config preset strict           # safe | balanced | strict
+python -m luna_app_promptsuite_shield stats --days 7 --by rule       # what was caught, by rule
+python -m luna_app_promptsuite_shield tail -n 20                     # recent events
+python -m luna_app_promptsuite_shield prune --older-than 30 --dry-run   # preview old events</code></pre>
               </div>
             </figure>
           <ul>
@@ -2961,9 +2961,9 @@ python -m promptsuite_shield prune --older-than 30 --dry-run   # preview old eve
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-estimate-setup" tabindex="0"><code id="code-use-estimate-setup">python -m promptsuite_estimate init --apply   # write advisory hooks (installed off)
-python -m promptsuite_estimate on              # enable advisories
-python -m promptsuite_estimate doctor          # check hooks and settings</code></pre>
+                <pre role="region" aria-labelledby="cap-use-estimate-setup" tabindex="0"><code id="code-use-estimate-setup">python -m luna_app_promptsuite_estimate init --apply   # write advisory hooks (installed off)
+python -m luna_app_promptsuite_estimate on              # enable advisories
+python -m luna_app_promptsuite_estimate doctor          # check hooks and settings</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -2977,23 +2977,23 @@ python -m promptsuite_estimate doctor          # check hooks and settings</code>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-estimate-daily" tabindex="0"><code id="code-use-estimate-daily">python -m promptsuite_estimate calculate "refactor @src/app.py" --effort high
-python -m promptsuite_estimate calculate "review this" --file src/app.py --glob "tests/*.py"
-python -m promptsuite_estimate calculate --diff              # include the working-tree git diff
-git diff | python -m promptsuite_estimate calculate -        # prompt from stdin
-python -m promptsuite_estimate calculate "..." --max-tokens 40000 --max-context-pct 60 --json   # CI gate: exit 1 on breach
-python -m promptsuite_estimate context --host both           # context-window fill
-python -m promptsuite_estimate accuracy --days 30 --by task # predictions compared with actuals
-python -m promptsuite_estimate calibration show             # learned token factor and ranges
-python -m promptsuite_estimate stats --days 7               # stored estimates
-python -m promptsuite_estimate tail -n 10                   # recent estimates
-python -m promptsuite_estimate config preset balanced       # relaxed | balanced | strict
-python -m promptsuite_estimate prune --older-than 90 --dry-run</code></pre>
+                <pre role="region" aria-labelledby="cap-use-estimate-daily" tabindex="0"><code id="code-use-estimate-daily">python -m luna_app_promptsuite_estimate calculate "refactor @src/app.py" --effort high
+python -m luna_app_promptsuite_estimate calculate "review this" --file src/app.py --glob "tests/*.py"
+python -m luna_app_promptsuite_estimate calculate --diff              # include the working-tree git diff
+git diff | python -m luna_app_promptsuite_estimate calculate -        # prompt from stdin
+python -m luna_app_promptsuite_estimate calculate "..." --max-tokens 40000 --max-context-pct 60 --json   # CI gate: exit 1 on breach
+python -m luna_app_promptsuite_estimate context --host both           # context-window fill
+python -m luna_app_promptsuite_estimate accuracy --days 30 --by task # predictions compared with actuals
+python -m luna_app_promptsuite_estimate calibration show             # learned token factor and ranges
+python -m luna_app_promptsuite_estimate stats --days 7               # stored estimates
+python -m luna_app_promptsuite_estimate tail -n 10                   # recent estimates
+python -m luna_app_promptsuite_estimate config preset balanced       # relaxed | balanced | strict
+python -m luna_app_promptsuite_estimate prune --older-than 90 --dry-run</code></pre>
               </div>
             </figure>
           <ul>
             <li>Forecasts show cached versus fresh input, a low, mid and high output range, and projected context-window fill. They are tokens and percentages only, with no prices.</li>
-            <li>The model learns from your own actuals and stores no raw prompt text, in a <code>0600</code> local SQLite file. <code>PROMPTSUITE_ESTIMATE=0</code> bypasses the hooks for one run.</li>
+            <li>The model learns from your own actuals and stores no raw prompt text, in a <code>0600</code> local SQLite file. <code>LUNA_APP_PROMPTSUITE_ESTIMATE=0</code> bypasses the hooks for one run.</li>
           </ul>
         </article>
         <article class="howto-tool" id="use-flightlog">
@@ -3010,9 +3010,9 @@ python -m promptsuite_estimate prune --older-than 90 --dry-run</code></pre>
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-flightlog-setup" tabindex="0"><code id="code-use-flightlog-setup">python -m promptsuite_flightlog init --apply   # write Claude Code + Copilot hooks (installed off)
-python -m promptsuite_flightlog on              # enable flight recording
-python -m promptsuite_flightlog doctor          # check hooks, file modes (0600/0700), chain, and anchors</code></pre>
+                <pre role="region" aria-labelledby="cap-use-flightlog-setup" tabindex="0"><code id="code-use-flightlog-setup">python -m luna_app_promptsuite_flightlog init --apply   # write Claude Code + Copilot hooks (installed off)
+python -m luna_app_promptsuite_flightlog on              # enable flight recording
+python -m luna_app_promptsuite_flightlog doctor          # check hooks, file modes (0600/0700), chain, and anchors</code></pre>
               </div>
             </figure>
           <h4>Everyday commands</h4>
@@ -3026,24 +3026,24 @@ python -m promptsuite_flightlog doctor          # check hooks, file modes (0600/
                   </button>
                   <span class="tip" role="status"></span>
                 </span>
-                <pre role="region" aria-labelledby="cap-use-flightlog-daily" tabindex="0"><code id="code-use-flightlog-daily">python -m promptsuite_flightlog flights                             # list recorded sessions
-python -m promptsuite_flightlog timeline last                       # chronological events for latest flight
-python -m promptsuite_flightlog show last                           # inspect one sealed event
-python -m promptsuite_flightlog mark "deployed hotfix" --severity incident --tag prod
-python -m promptsuite_flightlog pin last --reason "incident-42"     # protect from ring-buffer rotation
-python -m promptsuite_flightlog verify --strict                     # verify SHA-256 chain and anchors
-python -m promptsuite_flightlog anchor set --file ~/anchors.jsonl   # publish external chain heads
-python -m promptsuite_flightlog bundle --last --mode full -o evidence.zip
-python -m promptsuite_flightlog verify-bundle evidence.zip          # offline cryptographic verification
-python -m promptsuite_flightlog disclose 42 -o event-42.json        # selective reveal for proof-only bundles
-python -m promptsuite_flightlog verify-disclosure proof-only.zip event-42.json
-python -m promptsuite_flightlog report --last --include-shield -o report.md
-python -m promptsuite_flightlog prune --older-than 90 --dry-run</code></pre>
+                <pre role="region" aria-labelledby="cap-use-flightlog-daily" tabindex="0"><code id="code-use-flightlog-daily">python -m luna_app_promptsuite_flightlog flights                             # list recorded sessions
+python -m luna_app_promptsuite_flightlog timeline last                       # chronological events for latest flight
+python -m luna_app_promptsuite_flightlog show last                           # inspect one sealed event
+python -m luna_app_promptsuite_flightlog mark "deployed hotfix" --severity incident --tag prod
+python -m luna_app_promptsuite_flightlog pin last --reason "incident-42"     # protect from ring-buffer rotation
+python -m luna_app_promptsuite_flightlog verify --strict                     # verify SHA-256 chain and anchors
+python -m luna_app_promptsuite_flightlog anchor set --file ~/anchors.jsonl   # publish external chain heads
+python -m luna_app_promptsuite_flightlog bundle --last --mode full -o evidence.zip
+python -m luna_app_promptsuite_flightlog verify-bundle evidence.zip          # offline cryptographic verification
+python -m luna_app_promptsuite_flightlog disclose 42 -o event-42.json        # selective reveal for proof-only bundles
+python -m luna_app_promptsuite_flightlog verify-disclosure proof-only.zip event-42.json
+python -m luna_app_promptsuite_flightlog report --last --include-shield -o report.md
+python -m luna_app_promptsuite_flightlog prune --older-than 90 --dry-run</code></pre>
               </div>
             </figure>
           <ul>
             <li>Secrets and PII are scrubbed on ingest before writing to segmented <code>0600</code> JSONL logs, with optional keyed <code>raw_hmac</code> proofs and before/after workspace file SHA-256 hashes.</li>
-            <li>Bounded ring-buffer rotation respects pinned flights and seals pruning checkpoints; <code>PROMPTSUITE_FLIGHTLOG=0</code> bypasses hooks for one run.</li>
+            <li>Bounded ring-buffer rotation respects pinned flights and seals pruning checkpoints; <code>LUNA_APP_PROMPTSUITE_FLIGHTLOG=0</code> bypasses hooks for one run.</li>
           </ul>
         </article>
           </div>

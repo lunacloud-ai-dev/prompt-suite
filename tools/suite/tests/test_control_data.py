@@ -1,4 +1,4 @@
-"""Tests for promptsuite.control.data read-only cross-tool collector."""
+"""Tests for luna_app_promptsuite.control.data read-only cross-tool collector."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from unittest import mock
 
 from _helpers import which_patch
 
-from promptsuite import launcher
-from promptsuite.control import data as dashboard_data
+from luna_app_promptsuite import launcher
+from luna_app_promptsuite.control import data as dashboard_data
 
 
 class TestDashboardData(unittest.TestCase):
@@ -23,13 +23,13 @@ class TestDashboardData(unittest.TestCase):
         return {
             "HOME": str(root / "home"),
             "XDG_DATA_HOME": str(root / "xdg"),
-            "PROMPTSUITE_HOME": str(root / "suite"),
-            "PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
-            "PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
-            "PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
-            "PROMPTSUITE_SHIELD_HOME": str(root / "shd"),
-            "PROMPTSUITE_ESTIMATE_HOME": str(root / "est"),
-            "PROMPTSUITE_FLIGHTLOG_HOME": str(root / "fl"),
+            "LUNA_APP_PROMPTSUITE_HOME": str(root / "suite"),
+            "LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": str(root / "tel"),
+            "LUNA_APP_PROMPTSUITE_COMPACT_HOME": str(root / "cmp"),
+            "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": str(root / "lib"),
+            "LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(root / "shd"),
+            "LUNA_APP_PROMPTSUITE_ESTIMATE_HOME": str(root / "est"),
+            "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(root / "fl"),
             "CLAUDE_CONFIG_DIR": str(root / "claude"),
             "COPILOT_HOME": str(root / "copilot"),
         }
@@ -52,7 +52,7 @@ class TestDashboardData(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            tdb = root / "tel" / "promptsuite-telemetry.db"
+            tdb = root / "tel" / "luna-app-promptsuite-telemetry.db"
             conn = sqlite3.connect(tdb)
             conn.executescript(
                 """
@@ -90,7 +90,7 @@ class TestDashboardData(unittest.TestCase):
                 json.dumps({"enabled": True, "preset": "balanced", "guard": {"enabled": True, "max_tokens": 2000}}),
                 encoding="utf-8",
             )
-            cdb = root / "cmp" / "promptsuite-compact.db"
+            cdb = root / "cmp" / "luna-app-promptsuite-compact.db"
             cconn = sqlite3.connect(cdb)
             cconn.execute(
                 "CREATE TABLE events (id INTEGER PRIMARY KEY, ts REAL, surface TEXT, command TEXT, preset TEXT, tokens_in INTEGER, tokens_out INTEGER, repo TEXT)"
@@ -115,8 +115,8 @@ class TestDashboardData(unittest.TestCase):
             (root / "lib" / "templates" / "broken.md").write_text("no frontmatter", encoding="utf-8")
             (root / "lib" / "templates" / "unclosed.md").write_text("---\nid: x\n", encoding="utf-8")
             proj = root / "proj"
-            (proj / ".promptsuite-library").mkdir(parents=True)
-            (proj / ".promptsuite-library" / "proj.md").write_text(
+            (proj / ".luna-app-promptsuite-library").mkdir(parents=True)
+            (proj / ".luna-app-promptsuite-library" / "proj.md").write_text(
                 "---\nid: proj-tpl\ntitle: Project Tpl\ntags: [ci]\n---\n\nRun ci\n",
                 encoding="utf-8",
             )
@@ -147,12 +147,12 @@ class TestDashboardData(unittest.TestCase):
             ])
             with (
                 mock.patch.dict(os.environ, env, clear=False),
-                which_patch(side_effect=lambda c: "/bin/pl" if c == "promptsuite-library" else None),
+                which_patch(side_effect=lambda c: "/bin/pl" if c == "luna-app-promptsuite-library" else None),
                 mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout=cli_json, stderr="")) as m_run,
             ):
                 payload = dashboard_data.collect_dashboard_payload(days=7, cwd=proj)
 
-                self.assertEqual(m_run.call_args.args[0], launcher.module_argv("promptsuite_library", "list", "--json"))
+                self.assertEqual(m_run.call_args.args[0], launcher.module_argv("luna_app_promptsuite_library", "list", "--json"))
 
             self.assertEqual(payload["default_days"], 7)
             self.assertEqual(payload["library"]["scopes"]["builtin"], 1)
@@ -174,7 +174,7 @@ class TestDashboardData(unittest.TestCase):
             self.assertEqual(len(win7["repos"]), 2)
             self.assertEqual(win7["repos"][0]["repo"], "alpha")
 
-            # Fallback markdown parser when promptsuite-library CLI is absent
+            # Fallback markdown parser when luna-app-promptsuite-library CLI is absent
             with (
                 mock.patch.dict(os.environ, env, clear=False),
                 which_patch(return_value=None),
@@ -190,7 +190,7 @@ class TestDashboardData(unittest.TestCase):
             env = self._env(root)
             now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             (root / "tel").mkdir(parents=True)
-            (root / "tel" / "promptsuite-telemetry.db").write_text("not a sqlite file", encoding="utf-8")
+            (root / "tel" / "luna-app-promptsuite-telemetry.db").write_text("not a sqlite file", encoding="utf-8")
             (root / "tel" / "prompts.jsonl").write_text(
                 "\n"
                 + "{bad json\n"
@@ -209,7 +209,7 @@ class TestDashboardData(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / "cmp").mkdir(parents=True)
-            (root / "cmp" / "promptsuite-compact.db").write_text("corrupt", encoding="utf-8")
+            (root / "cmp" / "luna-app-promptsuite-compact.db").write_text("corrupt", encoding="utf-8")
 
             with mock.patch.dict(os.environ, env, clear=False), which_patch(return_value=None):
                 payload = dashboard_data.collect_dashboard_payload(days=7, cwd=root)
@@ -226,7 +226,7 @@ class TestDashboardData(unittest.TestCase):
                 dashboard_data.collect_dashboard_payload(366)
 
             # Missing DBs + OSError on jsonl / markdown
-            (root / "tel" / "promptsuite-telemetry.db").unlink()
+            (root / "tel" / "luna-app-promptsuite-telemetry.db").unlink()
             with (
                 mock.patch.dict(os.environ, env, clear=False),
                 which_patch(return_value=None),
@@ -249,9 +249,9 @@ class TestDashboardData(unittest.TestCase):
             env = self._env(root)
             (root / "tel").mkdir(parents=True)
             # Valid sqlite DB missing tables -> triggers sqlite3.Error fallback
-            sqlite3.connect(root / "tel" / "promptsuite-telemetry.db").close()
+            sqlite3.connect(root / "tel" / "luna-app-promptsuite-telemetry.db").close()
             (root / "cmp").mkdir(parents=True)
-            sqlite3.connect(root / "cmp" / "promptsuite-compact.db").close()
+            sqlite3.connect(root / "cmp" / "luna-app-promptsuite-compact.db").close()
             with (
                 mock.patch.dict(os.environ, env, clear=False),
                 which_patch(return_value="/bin/pl"),
@@ -263,7 +263,7 @@ class TestDashboardData(unittest.TestCase):
             self.assertEqual(payload["library"]["total_templates"], 0)
             # _ro_connect error path
             with mock.patch("sqlite3.connect", side_effect=sqlite3.Error("cant open")):
-                self.assertIsNone(dashboard_data._ro_connect(root / "tel" / "promptsuite-telemetry.db"))
+                self.assertIsNone(dashboard_data._ro_connect(root / "tel" / "luna-app-promptsuite-telemetry.db"))
 
 
 def date_today() -> str:

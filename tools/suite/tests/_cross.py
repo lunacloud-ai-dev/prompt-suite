@@ -43,23 +43,23 @@ def tools_python() -> str:
 
 
 def make_env(root: Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("PROMPTSUITE_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LUNA_APP_PROMPTSUITE_")}
     env.update(
         HOME=str(root / "home"),
         USERPROFILE=str(root / "home"),
         XDG_DATA_HOME=str(root / "xdg"),
         CLAUDE_CONFIG_DIR=str(root / "claude"),
         COPILOT_HOME=str(root / "copilot"),
-        PROMPTSUITE_HOME=str(root / "suite"),
-        PROMPTSUITE_TELEMETRY_HOME=str(root / "tel"),
-        PROMPTSUITE_COMPACT_HOME=str(root / "cmp"),
-        PROMPTSUITE_LIBRARY_HOME=str(root / "lib"),
-        PROMPTSUITE_SHIELD_HOME=str(root / "shield"),
-        PROMPTSUITE_ESTIMATE_HOME=str(root / "est"),
-        PROMPTSUITE_FLIGHTLOG_HOME=str(root / "fl"),
+        LUNA_APP_PROMPTSUITE_HOME=str(root / "suite"),
+        LUNA_APP_PROMPTSUITE_TELEMETRY_HOME=str(root / "tel"),
+        LUNA_APP_PROMPTSUITE_COMPACT_HOME=str(root / "cmp"),
+        LUNA_APP_PROMPTSUITE_LIBRARY_HOME=str(root / "lib"),
+        LUNA_APP_PROMPTSUITE_SHIELD_HOME=str(root / "shield"),
+        LUNA_APP_PROMPTSUITE_ESTIMATE_HOME=str(root / "est"),
+        LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME=str(root / "fl"),
         PYTHONIOENCODING="utf-8",
     )
-    env.pop("PROMPTSUITE_TELEMETRY_USER", None)
+    env.pop("LUNA_APP_PROMPTSUITE_TELEMETRY_USER", None)
     return env
 
 
@@ -79,7 +79,7 @@ class CrossToolCase(unittest.TestCase):
     def cli(
         self, tool: str, *args: str, stdin: str | None = None, env: dict[str, str] | None = None
     ) -> subprocess.CompletedProcess[str]:
-        mod = "promptsuite" if tool == "suite" else f"promptsuite_{tool}"
+        mod = "luna_app_promptsuite" if tool == "suite" else f"luna_app_promptsuite_{tool}"
         code = f"from {mod}.cli import main; raise SystemExit(main())"
         return subprocess.run(
             [tools_python(), "-c", code, *args],
@@ -115,10 +115,10 @@ class CrossToolCase(unittest.TestCase):
 
     @staticmethod
     def label(hook: dict[str, Any]) -> str:
-        """`promptsuite-<tool>` for a `<python> ... promptsuite_<tool> hook ...` hook, else its command."""
+        """`luna-app-promptsuite-<tool>` for a `<python> ... luna_app_promptsuite_<tool> hook ...` hook, else its command."""
         for arg in hook.get("args") or []:
-            if arg.startswith("promptsuite_"):
-                return str(arg).replace("_", "-", 1)
+            if arg.startswith("luna_app_promptsuite_"):
+                return "luna-app-promptsuite-" + str(arg)[len("luna_app_promptsuite_"):]
         return str(hook["command"])
 
     def run_chain(self, event: str, payload: Any, raw: str | None = None) -> dict[str, subprocess.CompletedProcess[str]]:
@@ -127,7 +127,7 @@ class CrossToolCase(unittest.TestCase):
         body = raw if raw is not None else json.dumps(payload)
         for group in self.load_settings()["hooks"][event]:
             for hook in group["hooks"]:
-                tool = self.label(hook).removeprefix("promptsuite-")
+                tool = self.label(hook).removeprefix("luna-app-promptsuite-")
                 # Exactly what the host runs: the absolute interpreter from the config, its flags and the module.
                 results[tool] = subprocess.run(
                     [hook["command"], *hook["args"]],

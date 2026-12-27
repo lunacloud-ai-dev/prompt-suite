@@ -8,14 +8,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_shield import config, rules
+from luna_app_promptsuite_shield import config, rules
 
 
 class CommandHardeningTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": str(Path(self.tmp.name) / "home")})
+        env = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(Path(self.tmp.name) / "home")})
         env.start()
         self.addCleanup(env.stop)
         self.cfg = config.default_config()
@@ -78,7 +78,7 @@ class PersistencePathTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        env = mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": str(Path(self.tmp.name) / "home")})
+        env = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(Path(self.tmp.name) / "home")})
         env.start()
         self.addCleanup(env.stop)
         self.cfg = config.default_config()

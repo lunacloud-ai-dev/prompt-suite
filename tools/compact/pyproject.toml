@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptsuite-compact"
+name = "luna-app-promptsuite-compact"
 dynamic = ["version"]
 description = "Deterministic local compaction for tool outputs, pasted logs, and prompts in Claude Code and GitHub Copilot"
 readme = "README.md"
@@ -11,10 +11,10 @@ requires-python = ">=3.10"
 dependencies = []
 
 [tool.setuptools]
-packages = ["promptsuite_compact"]
+packages = ["luna_app_promptsuite_compact"]
 
 [tool.setuptools.dynamic]
-version = { attr = "promptsuite_compact.__version__" }
+version = { attr = "luna_app_promptsuite_compact.__version__" }
 
 [project.optional-dependencies]
 dev = ["ruff>=0.6", "mypy>=1.10"]
@@ -28,4 +28,4 @@ select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.mypy]
 python_version = "3.10"
-files = ["promptsuite_compact"]
+files = ["luna_app_promptsuite_compact"]

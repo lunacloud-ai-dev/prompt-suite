@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_estimate import safe_git
+from luna_app_promptsuite_estimate import safe_git
 
 
 class SafeGitTests(unittest.TestCase):

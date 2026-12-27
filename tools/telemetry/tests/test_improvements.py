@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 
 import recording_on  # noqa: F401  (recording on for hook tests)
 
-from promptsuite_telemetry import db, insights, mcp_server
+from luna_app_promptsuite_telemetry import db, insights, mcp_server
 
 
 def iso_ago(seconds):

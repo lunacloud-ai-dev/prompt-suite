@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import anchor, bundle, config, ledger, report
+from luna_app_promptsuite_flightlog import anchor, bundle, config, ledger, report
 
 
 class BundleReportTests(unittest.TestCase):
@@ -25,8 +25,8 @@ class BundleReportTests(unittest.TestCase):
         patcher = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
-                "PROMPTSUITE_SHIELD_HOME": str(self.shield_home),
+                "LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home),
+                "LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(self.shield_home),
             },
             clear=False,
         )
