@@ -206,7 +206,7 @@ jobs:
                       "luna_app_promptsuite_flightlog-${VERSION}-py3-none-any.whl" \
                       "luna_app_promptsuite_flightlog-${VERSION}.tar.gz" \
                       "luna_app_promptsuite-${VERSION}-py3-none-any.whl" \
-                      "luna-app-promptsuite-${VERSION}.tar.gz" \
+                      "luna_app_promptsuite-${VERSION}.tar.gz" \
                       "install.py" "install.sh" "install.ps1" "install.cmd"; do
             grep -qxF "luna-app-promptsuite-${VERSION}/$want" <<<"$listing" || { echo "::error::bundle is missing $want"; exit 1; }
           done
