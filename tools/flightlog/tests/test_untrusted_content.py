@@ -13,7 +13,15 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from luna_app_promptsuite_flightlog import bundle, cli, config, hook, ledger, redact, report
+from luna_app_promptsuite_flightlog import (
+    bundle,
+    cli,
+    config,
+    hook,
+    ledger,
+    redact,
+    report,
+)
 
 SECRET = "password=hunter2secret"
 
