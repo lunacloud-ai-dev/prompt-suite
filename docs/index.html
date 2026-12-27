@@ -403,6 +403,25 @@
     color: var(--muted);
     font-size: 0.9375rem;
   }
+
+  .footer-about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .footer-legal {
+    max-inline-size: 36rem;
+  }
+
+  .footer-legal p {
+    margin: 0;
+  }
+
+  .footer-legal p + p {
+    margin-block-start: 0.4rem;
+  }
 }
 
 @layer components {
@@ -3068,13 +3087,20 @@ python -m luna_app_promptsuite_flightlog prune --older-than 90 --dry-run</code><
 </a>
 
 <footer class="site-footer">
-  <strong class="brand-foot">
-    <svg class="brand-mark" width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#ps-logo-mark"/></svg>
-    PromptSuite
-  </strong>
-  <span><button type="button" class="footer-link-button" command="show-modal" commandfor="license-dialog">MIT licensed</button> · Developed by LunaAI Lab 2027.</span>
-  <span>Site updated: {{SITE_UPDATED}}</span>
-  <a href="https://github.com/lunacloud-ai-dev/prompt-suite">View on GitHub <span aria-hidden="true">↗</span></a>
+  <div class="footer-about">
+    <strong class="brand-foot">
+      <svg class="brand-mark" width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><use href="#ps-logo-mark"/></svg>
+      PromptSuite
+    </strong>
+    <span>Site updated: {{SITE_UPDATED}}</span>
+    <a href="https://github.com/lunacloud-ai-dev/prompt-suite">View on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="footer-legal">
+    <p>© 2027 lunacloud · Open-source tools are under the <button type="button" class="footer-link-button" command="show-modal" commandfor="license-dialog">MIT License</button></p>
+    <p>lunacloud is not affiliated with Claude or Gemini. Claude is a trademark of Anthropic; Gemini is a trademark of Google.</p>
+    <p>AI output can be wrong; review it before use.</p>
+    <p>Contact: <a href="mailto:contact@lunacloud.dev">contact@lunacloud.dev</a></p>
+  </div>
 </footer>
 
 <dialog id="license-dialog" class="license-dialog" closedby="any" aria-labelledby="license-dialog-title">
