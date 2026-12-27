@@ -11,7 +11,7 @@ from unittest import mock
 import recording_on  # noqa: F401  (recording on for hook tests)
 from support import HomeCase
 
-from promptsuite_telemetry import cli, db, install, launcher
+from luna_app_promptsuite_telemetry import cli, db, install, launcher
 
 POSIX = os.name != "nt"
 
@@ -27,7 +27,7 @@ class SandboxCase(HomeCase):
     def setUp(self):
         super().setUp()
         self.settings = self.tmp / "claude" / "settings.json"
-        self.copilot = self.tmp / "copilot" / "hooks" / "promptsuite_telemetry.json"
+        self.copilot = self.tmp / "copilot" / "hooks" / "luna_app_promptsuite_telemetry.json"
 
     def run_cli(self, argv):
         out, err = io.StringIO(), io.StringIO()
@@ -65,7 +65,7 @@ class ApplyClaudeTests(SandboxCase):
     def test_hand_written_shell_entry_is_not_duplicated(self):
         self.settings.parent.mkdir(parents=True)
         self.settings.write_text(json.dumps({"hooks": {"Stop": [
-            {"hooks": [{"type": "command", "command": "python3 -m promptsuite_telemetry hook claude"}]}]}}))
+            {"hooks": [{"type": "command", "command": "python3 -m luna_app_promptsuite_telemetry hook claude"}]}]}}))
         _, changed, _ = install.apply_claude()
         self.assertIn("Stop", changed)  # rewritten to the safe form
         groups = json.loads(self.settings.read_text())["hooks"]["Stop"]
@@ -114,7 +114,7 @@ class ApplyCliTests(SandboxCase):
     def test_doctor_validates_structure_not_substrings(self):
         self.run_cli(["init"])
         self.settings.parent.mkdir(parents=True)
-        self.settings.write_text('{"note": "promptsuite_telemetry"}')
+        self.settings.write_text('{"note": "luna_app_promptsuite_telemetry"}')
         out = self.run_cli(["doctor"])[1]
         self.assertIn("WARN Claude hooks", out)
         self.assertIn("missing UserPromptSubmit, Stop, StopFailure, SubagentStop, SessionEnd", out)

@@ -6,10 +6,10 @@ import os
 import shlex
 import unittest
 
-from promptsuite_compact import rewrite
-from promptsuite_compact.launcher import module_argv
+from luna_app_promptsuite_compact import rewrite
+from luna_app_promptsuite_compact.launcher import module_argv
 
-W = shlex.join(module_argv("promptsuite_compact", "run", "--"))  # what the hook writes (no exe)
+W = shlex.join(module_argv("luna_app_promptsuite_compact", "run", "--"))  # what the hook writes (no exe)
 
 
 class TestRewrite(unittest.TestCase):
@@ -37,7 +37,7 @@ class TestRewrite(unittest.TestCase):
             ("ls -la", "ls", "search", W + " ls -la"),
             ("find src -name '*.py'", "find", "search", W + " find src -name '*.py'"),
             ("ruff check .", "ruff", "lint", W + " ruff check ."),
-            ("mypy promptsuite_compact", "mypy", "lint", W + " mypy promptsuite_compact"),
+            ("mypy luna_app_promptsuite_compact", "mypy", "lint", W + " mypy luna_app_promptsuite_compact"),
         ]
         for cmd, key, fam, expected in cases:
             with self.subTest(cmd=cmd):

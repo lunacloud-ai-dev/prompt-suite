@@ -12,10 +12,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from promptsuite_estimate import launcher
+from luna_app_promptsuite_estimate import launcher
 
-NAME = "promptsuite-estimate"
-MODULE = "promptsuite_estimate"
+NAME = "luna-app-promptsuite-estimate"
+MODULE = "luna_app_promptsuite_estimate"
 
 
 class LauncherTests(unittest.TestCase):

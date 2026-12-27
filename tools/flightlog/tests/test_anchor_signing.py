@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import anchor, anchor_push, config, ledger
+from luna_app_promptsuite_flightlog import anchor, anchor_push, config, ledger
 
 
 class AnchorSigningTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class AnchorSigningTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.home = self.root / "fl-home"
-        patcher = mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
+        patcher = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
 

@@ -1,4 +1,4 @@
-"""`--version`, `--info`, `uninstall`, and migrating hooks that still call the removed `promptsuite_telemetry` command."""
+"""`--version`, `--info`, `uninstall`, and migrating hooks that still call the removed `luna_app_promptsuite_telemetry` command."""
 import json
 import os
 import sqlite3
@@ -8,16 +8,16 @@ from unittest import mock
 import recording_on  # noqa: F401
 from test_features import SandboxCase
 
-from promptsuite_telemetry import __version__, cli, db, info
+from luna_app_promptsuite_telemetry import __version__, cli, db, info
 
-STATUSLINE = {"type": "command", "command": "python3 -m promptsuite_telemetry statusline"}
+STATUSLINE = {"type": "command", "command": "python3 -m luna_app_promptsuite_telemetry statusline"}
 
 
 class VersionInfoTests(SandboxCase):
     def test_version_without_database(self):
         rc, out, _ = self.run_cli(["--version"])
         self.assertEqual(rc, 0)
-        self.assertIn(f"promptsuite-telemetry {__version__}", out)
+        self.assertIn(f"luna-app-promptsuite-telemetry {__version__}", out)
         self.assertIn("no database yet", out)
         self.assertFalse(Path(db.db_path()).exists())  # read-only: nothing created
 
@@ -89,7 +89,7 @@ class VersionInfoTests(SandboxCase):
         self.assertIn("n/a (older schema)", self.run_cli(["--info"])[1])
 
     def test_info_jsonl_store_and_human_sizes(self):
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_STORE": "jsonl"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_STORE": "jsonl"}):
             self.assertIsNone(info.collect()["stats"])
         self.assertEqual(info.human(10), "10 B")
         self.assertEqual(info.human(2048), "2.0 KB")
@@ -121,7 +121,7 @@ class UninstallTests(SandboxCase):
         self.assertFalse(self.copilot.exists())
         self.assertTrue(Path(db.db_path()).exists())
         self.assertIn("Data kept", out)
-        self.assertIn(" pip uninstall promptsuite-telemetry", out)
+        self.assertIn(" pip uninstall luna-app-promptsuite-telemetry", out)
         baks = list(self.settings.parent.glob("settings.json.bak-*"))
         self.assertEqual(len(baks), 1)
         if os.name != "nt":
@@ -131,7 +131,7 @@ class UninstallTests(SandboxCase):
         # second run: nothing left to remove, nothing rewritten
         rc, out, _ = self.run_cli(["uninstall"])
         self.assertEqual(rc, 0)
-        self.assertEqual(out.count("no promptsuite-telemetry hooks found"), 2)
+        self.assertEqual(out.count("no luna-app-promptsuite-telemetry hooks found"), 2)
 
     def test_only_installed_tool_and_scope_flags(self):
         self.run_cli(["init", "--apply"])
@@ -144,7 +144,7 @@ class UninstallTests(SandboxCase):
     def test_missing_files_are_fine(self):
         rc, out, _ = self.run_cli(["uninstall"])
         self.assertEqual(rc, 0)
-        self.assertEqual(out.count("no promptsuite-telemetry hooks found"), 2)
+        self.assertEqual(out.count("no luna-app-promptsuite-telemetry hooks found"), 2)
 
     def test_foreign_copilot_entries_and_wrapper_statusline_survive(self):
         self.run_cli(["init", "--apply"])
@@ -154,7 +154,7 @@ class UninstallTests(SandboxCase):
         cfg["hooks"]["other"] = [own]
         self.copilot.write_text(json.dumps(cfg))
         data = json.loads(self.settings.read_text())
-        data["statusLine"] = {"type": "command", "command": "sh -c 'python3 -m promptsuite_telemetry statusline; date'"}
+        data["statusLine"] = {"type": "command", "command": "sh -c 'python3 -m luna_app_promptsuite_telemetry statusline; date'"}
         self.settings.write_text(json.dumps(data))
         rc, out, _ = self.run_cli(["uninstall"])
         self.assertEqual(rc, 0)
@@ -227,20 +227,20 @@ class UninstallTests(SandboxCase):
 class AliasRemovedTests(SandboxCase):
     def test_no_console_script(self):
         text = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
-        # No console scripts at all: hooks run `python -m promptsuite_telemetry`, never an .exe launcher.
+        # No console scripts at all: hooks run `python -m luna_app_promptsuite_telemetry`, never an .exe launcher.
         self.assertNotIn("[project.scripts]", text)
 
 
 class EnvBypassTests(SandboxCase):
-    def test_promptsuite_telemetry_env_bypass_skips_hook_and_db(self):
+    def test_luna_app_promptsuite_telemetry_env_bypass_skips_hook_and_db(self):
         import io
         import sys
 
         self.run_cli(["on"])
-        from promptsuite_telemetry import hook, settings
+        from luna_app_promptsuite_telemetry import hook, settings
         self.assertFalse(settings.env_bypass())
         for val in ("0", "false", "OFF", "no"):
-            with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY": val}):
+            with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY": val}):
                 self.assertTrue(settings.env_bypass())
                 with mock.patch.object(sys, "stdin", io.StringIO('{"hook_event_name":"UserPromptSubmit","prompt":"hi"}')):
                     self.assertEqual(hook.run(["claude"]), 0)

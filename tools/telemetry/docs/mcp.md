@@ -1,9 +1,9 @@
 # MCP server
 
-`python -m promptsuite_telemetry mcp` speaks MCP over stdio and reads the same local database. Register it in your MCP client as a command server, for example:
+`python -m luna_app_promptsuite_telemetry mcp` speaks MCP over stdio and reads the same local database. Register it in your MCP client as a command server, for example:
 
 ```json
-{ "mcpServers": { "promptsuite-telemetry": { "command": "/abs/path/to/python", "args": ["-E", "-P", "-m", "promptsuite_telemetry", "mcp"] } } }
+{ "mcpServers": { "luna-app-promptsuite-telemetry": { "command": "/abs/path/to/python", "args": ["-E", "-P", "-m", "luna_app_promptsuite_telemetry", "mcp"] } } }
 ```
 
 `-E -P` keep the folder the client starts in off the module path. On Python 3.10 use `"-I"` in their place (virtual environment installs). An entry you added before 6.7.6 has to be changed by hand.
@@ -13,10 +13,10 @@
 | `daily_usage` (`days`) | Prompts, total, input and output tokens and Copilot AI units per local-time day |
 | `turn_summary` (`limit`, `include_preview`) | Recent prompts with tokens, AI units, latency and call counts; previews are opt-in |
 
-Request lines are capped at 1 MB; longer lines get a JSON-RPC `-32600` error. Set `PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS=1` to refuse `include_preview=true` for this server.
+Request lines are capped at 1 MB; longer lines get a JSON-RPC `-32600` error. Set `LUNA_APP_PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS=1` to refuse `include_preview=true` for this server.
 | `tool_stats` | Recorded tool calls and prompts per client |
-| `waste_report` (`days`, `limit`) | Same data as `python -m promptsuite_telemetry waste` |
-| `anomaly_alerts` (`days`, `baseline_days`, `factor`) | Same data as `python -m promptsuite_telemetry alerts` |
+| `waste_report` (`days`, `limit`) | Same data as `python -m luna_app_promptsuite_telemetry waste` |
+| `anomaly_alerts` (`days`, `baseline_days`, `factor`) | Same data as `python -m luna_app_promptsuite_telemetry alerts` |
 | `pr_summary` (`repo`, `branch`, `days`) | Same data as `pr-summary`, plus its Markdown and trailer text |
 | `record_feedback` (`prompt_id`, `score` 1-5, `note`) | The only write: stores a rating on a prompt |
 

@@ -12,10 +12,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from promptsuite_flightlog import launcher
+from luna_app_promptsuite_flightlog import launcher
 
-NAME = "promptsuite-flightlog"
-MODULE = "promptsuite_flightlog"
+NAME = "luna-app-promptsuite-flightlog"
+MODULE = "luna_app_promptsuite_flightlog"
 
 
 class LauncherTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class LauncherTests(unittest.TestCase):
             self.assertTrue(cmd.startswith("& 'C:\\Py 3\\python.exe'"))
             self.assertIn("'a b'", cmd)
         with mock.patch.object(launcher.os, "name", "posix"), mock.patch.object(launcher.sys, "executable", "/usr/bin/python3"):
-            self.assertIn(" promptsuite_flightlog status", launcher.localize("python -m promptsuite_flightlog status"))
+            self.assertIn(" luna_app_promptsuite_flightlog status", launcher.localize("python -m luna_app_promptsuite_flightlog status"))
 
     def test_classify_and_dead_interpreters(self) -> None:
         exe, args = launcher.exec_hook(MODULE, "claude")

@@ -8,20 +8,20 @@ import sys
 import unittest
 from unittest import mock
 
-from promptsuite import launcher
+from luna_app_promptsuite import launcher
 
 
 class LocalizeTests(unittest.TestCase):
     def test_hint_uses_running_interpreter(self) -> None:
-        out = launcher.localize("Run `python -m promptsuite_shield on` then `python -m pip uninstall x`")
+        out = launcher.localize("Run `python -m luna_app_promptsuite_shield on` then `python -m pip uninstall x`")
         self.assertNotIn("`python -m", out)
-        self.assertIn(" promptsuite_shield on", out)
+        self.assertIn(" luna_app_promptsuite_shield on", out)
         self.assertIn(" pip uninstall x", out)
 
     def test_path_with_spaces_is_quoted(self) -> None:
         with mock.patch.object(sys, "executable", "/opt/my python/bin/python3"), mock.patch("os.name", "posix"):
             exe = os.path.abspath("/opt/my python/bin/python3")
-            self.assertEqual(launcher.py_cmd("promptsuite", "on"), f"'{exe}' {shlex.join(launcher.module_args('promptsuite', 'on'))}")
+            self.assertEqual(launcher.py_cmd("luna_app_promptsuite", "on"), f"'{exe}' {shlex.join(launcher.module_args('luna_app_promptsuite', 'on'))}")
 
 
 if __name__ == "__main__":
@@ -32,10 +32,10 @@ class HookDetectionTests(unittest.TestCase):
     """`status` must recognise the hooks that `init` writes, and flag the ones older versions wrote."""
 
     def test_old_forms_are_detected_as_outdated(self) -> None:
-        from promptsuite import registry
+        from luna_app_promptsuite import registry
 
         py = "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14"
-        for name in ("promptsuite-estimate", "promptsuite-flightlog"):
+        for name in ("luna-app-promptsuite-estimate", "luna-app-promptsuite-flightlog"):
             mod = name.replace("-", "_")
             cases = [
                 ({"type": "command", "command": f"{py} -m {mod} hook claude"}, "claude"),
@@ -46,15 +46,15 @@ class HookDetectionTests(unittest.TestCase):
             ]
             for entry, client in cases:
                 self.assertEqual(registry._entry_state([entry], client, (name,)), "outdated", entry)
-        shield = {"command": f"{py} -m promptsuite_shield hook claude"}
-        self.assertIsNone(registry._entry_state([shield], "claude", ("promptsuite-estimate",)))
+        shield = {"command": f"{py} -m luna_app_promptsuite_shield hook claude"}
+        self.assertIsNone(registry._entry_state([shield], "claude", ("luna-app-promptsuite-estimate",)))
 
     def test_current_and_mixed_states(self) -> None:
-        from promptsuite import registry
+        from luna_app_promptsuite import registry
 
-        exe, args = launcher.exec_hook("promptsuite_shield", "claude")
+        exe, args = launcher.exec_hook("luna_app_promptsuite_shield", "claude")
         new, old = {"command": exe, "args": args}, {"command": exe, "args": ["-m", *args[-3:]]}
-        names = ("promptsuite-shield",)
+        names = ("luna-app-promptsuite-shield",)
         self.assertEqual(registry._entry_state([new], "claude", names), "current")
         self.assertEqual(registry._entry_state([new, old], "claude", names), "outdated")
         self.assertEqual(registry._hook_state(["current", "current"]), "installed")
@@ -67,7 +67,7 @@ class ProbeTests(unittest.TestCase):
     def test_failed_probe_never_leaks_a_traceback(self) -> None:
         import subprocess
 
-        from promptsuite import registry
+        from luna_app_promptsuite import registry
 
         bad = subprocess.CompletedProcess([], 1, "", "Traceback (most recent call last):\n  boom")
         with mock.patch.object(registry.subprocess, "run", return_value=bad):

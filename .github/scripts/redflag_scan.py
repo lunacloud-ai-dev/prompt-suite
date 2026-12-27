@@ -47,12 +47,12 @@ HOST_ALLOWLIST = {
 
 # (relative path, rule) -> reason. Reviewed by hand; keep this list short.
 ALLOWLIST: dict[tuple[str, str], str] = {
-    ("tools/shield/promptsuite_shield/rules.py", "credential-path"):
+    ("tools/shield/luna_app_promptsuite_shield/rules.py", "credential-path"):
         "detection rules: the shield's job is to name these paths",
-    ("tools/estimate/promptsuite_estimate/discover.py", "credential-path"):
+    ("tools/estimate/luna_app_promptsuite_estimate/discover.py", "credential-path"):
         "skips .env files when discovering prompts; reads no secrets",
     **{
-        (f"tools/{tool}/promptsuite_{tool}/secrets.py", "host"):
+        (f"tools/{tool}/luna_app_promptsuite_{tool}/secrets.py", "host"):
             "Slack webhook detection regex; the host is a pattern, not a connection"
         for tool in ("telemetry", "compact", "flightlog", "shield")
     },

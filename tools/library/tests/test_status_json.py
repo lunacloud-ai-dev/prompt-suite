@@ -1,4 +1,4 @@
-"""`promptsuite-library status [--json]` mirrors `--info`."""
+"""`luna-app-promptsuite-library status [--json]` mirrors `--info`."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from promptsuite_library import cli
+from luna_app_promptsuite_library import cli
 
 
 class TestStatusJson(unittest.TestCase):
     def test_status_json(self) -> None:
         with tempfile.TemporaryDirectory() as td, mock.patch.dict(
             os.environ,
-            {"PROMPTSUITE_LIBRARY_HOME": os.path.join(td, "lib"), "CLAUDE_CONFIG_DIR": os.path.join(td, "c"),
+            {"LUNA_APP_PROMPTSUITE_LIBRARY_HOME": os.path.join(td, "lib"), "CLAUDE_CONFIG_DIR": os.path.join(td, "c"),
              "COPILOT_HOME": os.path.join(td, "p")},
         ):
             out = io.StringIO()
@@ -29,18 +29,18 @@ class TestStatusJson(unittest.TestCase):
             plain = io.StringIO()
             with redirect_stdout(plain):
                 self.assertEqual(cli.main(["status"]), 0)
-            self.assertIn("promptsuite-library", plain.getvalue())
+            self.assertIn("luna-app-promptsuite-library", plain.getvalue())
 
     def test_short_version_and_doctor_json(self) -> None:
         with tempfile.TemporaryDirectory() as td, mock.patch.dict(
             os.environ,
-            {"PROMPTSUITE_LIBRARY_HOME": os.path.join(td, "lib"), "CLAUDE_CONFIG_DIR": os.path.join(td, "c"),
+            {"LUNA_APP_PROMPTSUITE_LIBRARY_HOME": os.path.join(td, "lib"), "CLAUDE_CONFIG_DIR": os.path.join(td, "c"),
              "COPILOT_HOME": os.path.join(td, "p")},
         ):
             out = io.StringIO()
             with redirect_stdout(out):
                 self.assertEqual(cli.main(["-V"]), 0)
-            self.assertIn("promptsuite-library", out.getvalue())
+            self.assertIn("luna-app-promptsuite-library", out.getvalue())
             out = io.StringIO()
             with redirect_stdout(out):
                 rc = cli.main(["doctor", "--json"])

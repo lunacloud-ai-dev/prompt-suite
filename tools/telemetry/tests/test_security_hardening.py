@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_telemetry import claude, cli
+from luna_app_promptsuite_telemetry import claude, cli
 
 
 class TranscriptConfinement(unittest.TestCase):
@@ -63,6 +63,6 @@ class PurgeGuard(unittest.TestCase):
 
     def test_allows_a_dedicated_subfolder(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            sub = Path(td) / "promptsuite-telemetry"
+            sub = Path(td) / "luna-app-promptsuite-telemetry"
             sub.mkdir()
             self.assertIsNone(cli._unsafe_purge_home(str(sub)))

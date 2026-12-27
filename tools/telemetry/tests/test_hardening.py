@@ -11,8 +11,8 @@ from unittest import mock
 
 import recording_on  # noqa: F401  (recording on for hook tests)
 
-from promptsuite_telemetry import db, mcp_server
-from promptsuite_telemetry.mcp_server import call_tool, serve
+from luna_app_promptsuite_telemetry import db, mcp_server
+from luna_app_promptsuite_telemetry.mcp_server import call_tool, serve
 
 
 class McpLineLimitTests(unittest.TestCase):
@@ -65,13 +65,13 @@ class PreviewOptOutTests(unittest.TestCase):
         self.conn.close()
 
     def test_preview_is_refused_when_opted_out(self):
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS": "1"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS": "1"}):
             with self.assertRaises(ValueError):
                 call_tool(self.conn, "turn_summary", {"include_preview": True})
             self.assertEqual(call_tool(self.conn, "turn_summary", {"include_preview": False})[0]["prompt_id"], "p1")
 
     def test_preview_allowed_when_env_unset_or_false(self):
-        var = "PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS"
+        var = "LUNA_APP_PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS"
         for value in (None, "0", "no", ""):
             with self.subTest(value=value), mock.patch.dict(os.environ, {}, clear=False):
                 os.environ.pop(var, None)
@@ -81,7 +81,7 @@ class PreviewOptOutTests(unittest.TestCase):
 
     def test_opt_out_accepts_truthy_words(self):
         for value in ("true", "YES", " on "):
-            with self.subTest(value=value), mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS": value}):
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_MCP_NO_PREVIEWS": value}):
                 self.assertTrue(mcp_server._previews_disabled())
 
 

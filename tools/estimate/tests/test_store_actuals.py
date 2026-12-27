@@ -11,7 +11,7 @@ from unittest import mock
 
 from helpers import IsolatedCase
 
-from promptsuite_estimate import actuals, config, store
+from luna_app_promptsuite_estimate import actuals, config, store
 
 
 def pending(conn: sqlite3.Connection, session: str = "s1", **over: object) -> sqlite3.Row:
@@ -221,7 +221,7 @@ class ActualsTests(IsolatedCase):
         from concurrent.futures import ThreadPoolExecutor
         from unittest import mock
 
-        from promptsuite_estimate import config as est_config
+        from luna_app_promptsuite_estimate import config as est_config
 
         # Empty and corrupt salt files regenerate cleanly
         salt_file = est_config.salt_path()
@@ -248,6 +248,6 @@ class ActualsTests(IsolatedCase):
                 f.write(("cd" * 32) + "\n")
             raise FileExistsError("peer won")
 
-        with mock.patch("promptsuite_estimate.store.os.link", side_effect=race_link):
+        with mock.patch("luna_app_promptsuite_estimate.store.os.link", side_effect=race_link):
             self.assertEqual(store.hash_salt(), b"\xcd" * 32)
         self.assertEqual(list(salt_file.parent.glob(".salt-*")), [])

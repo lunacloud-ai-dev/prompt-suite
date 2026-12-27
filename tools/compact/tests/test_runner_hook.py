@@ -12,10 +12,10 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from promptsuite_compact import clipboard, config, hook, runner, store
-from promptsuite_compact.launcher import module_argv
+from luna_app_promptsuite_compact import clipboard, config, hook, runner, store
+from luna_app_promptsuite_compact.launcher import module_argv
 
-W = shlex.join(module_argv("promptsuite_compact", "run", "--"))  # what the hook writes (no exe)
+W = shlex.join(module_argv("luna_app_promptsuite_compact", "run", "--"))  # what the hook writes (no exe)
 
 
 class TestRunnerAndHooks(unittest.TestCase):
@@ -25,9 +25,9 @@ class TestRunnerAndHooks(unittest.TestCase):
         self.env = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_COMPACT_HOME": os.path.join(self.tmp.name, "data"),
-                "PROMPTSUITE_COMPACT": "",
-                "PROMPTSUITE_COMPACT_GUARD": "",
+                "LUNA_APP_PROMPTSUITE_COMPACT_HOME": os.path.join(self.tmp.name, "data"),
+                "LUNA_APP_PROMPTSUITE_COMPACT": "",
+                "LUNA_APP_PROMPTSUITE_COMPACT_GUARD": "",
             },
             clear=False,
         )
@@ -61,7 +61,7 @@ class TestRunnerAndHooks(unittest.TestCase):
                 [sys.executable, "-c", "import sys; [print('err line') for _ in range(6)]; sys.exit(4)"]
             )
         self.assertEqual(rc2, 4)
-        self.assertIn("promptsuite_compact raw ", out2.getvalue())
+        self.assertIn("luna_app_promptsuite_compact raw ", out2.getvalue())
         self.assertEqual(len(store.list_raw_failures()), 1)
 
         # Failing command without trailing newline still formats recovery hint cleanly
@@ -206,7 +206,7 @@ class TestRunnerAndHooks(unittest.TestCase):
             self.assertIsNotNone(res_err)
 
         # Env bypass skips guard
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_COMPACT_GUARD": "0"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_COMPACT_GUARD": "0"}):
             self.assertIsNone(
                 hook.handle_claude_payload({"hook_event_name": "UserPromptSubmit", "prompt": big_prompt})
             )

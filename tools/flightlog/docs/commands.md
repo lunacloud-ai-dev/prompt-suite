@@ -1,6 +1,6 @@
 # PromptSuite Flightlog Commands
 
-All commands run via `python -m promptsuite_flightlog <command>`.
+All commands run via `python -m luna_app_promptsuite_flightlog <command>`.
 
 ## Setup & lifecycle
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptsuite_flightlog import filelock
+from luna_app_promptsuite_flightlog import filelock
 
 
 class FileLockTests(unittest.TestCase):

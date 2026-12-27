@@ -12,7 +12,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_compact import cli, config, hook, runner, store
+from luna_app_promptsuite_compact import cli, config, hook, runner, store
 
 
 class ErrorLogTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class ErrorLogTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         env = mock.patch.dict(
             os.environ,
-            {"PROMPTSUITE_COMPACT_HOME": os.path.join(self.tmp.name, "data"), "PROMPTSUITE_COMPACT": "", "PROMPTSUITE_COMPACT_GUARD": ""},
+            {"LUNA_APP_PROMPTSUITE_COMPACT_HOME": os.path.join(self.tmp.name, "data"), "LUNA_APP_PROMPTSUITE_COMPACT": "", "LUNA_APP_PROMPTSUITE_COMPACT_GUARD": ""},
             clear=False,
         )
         env.start()
@@ -65,7 +65,7 @@ class ErrorLogTests(unittest.TestCase):
         self.assertIn("hook: ValueError", store.read_recent_errors()[0])
 
     def test_logging_failure_never_raises(self) -> None:
-        with mock.patch("promptsuite_compact.boundedlog.append_line", side_effect=OSError("ro fs")):
+        with mock.patch("luna_app_promptsuite_compact.boundedlog.append_line", side_effect=OSError("ro fs")):
             store.log_error("x", RuntimeError("y"))
         self.assertEqual(store.read_recent_errors(), [])
 

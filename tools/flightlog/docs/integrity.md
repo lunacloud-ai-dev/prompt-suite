@@ -17,7 +17,7 @@ When sealed unpinned segments exceed `retention_max_mb` or `retention_max_days` 
 ## External anchors & SSH signing
 
 - `anchor set --file PATH` appends `{seq, head, count, at}` to an external file (e.g., synced or read-append-only storage).
-- `anchor set --git REPO` commits and pushes `promptsuite-flightlog-anchors.jsonl` to a separate repository in the background at session end and on demand.
+- `anchor set --git REPO` commits and pushes `luna-app-promptsuite-flightlog-anchors.jsonl` to a separate repository in the background at session end and on demand.
 - `config signing --ssh-key ~/.ssh/id_ed25519 --allowed-signers ~/.ssh/allowed_signers` signs `manifest.json` (`manifest.json.sig` via `ssh-keygen -Y sign`) in bundles and signs updated anchor files. `verify-bundle` checks file hashes, `chain_proof.jsonl` linkage up to external anchors, and the SSH signature. It also fails when the zip holds a file that the manifest does not list, or two files with one name.
 
 ## Selective disclosure (`proof-only` + `disclose`)

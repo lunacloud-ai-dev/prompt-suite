@@ -1,4 +1,4 @@
-"""Tests for promptsuite_shield.config and promptsuite_shield.store."""
+"""Tests for luna_app_promptsuite_shield.config and luna_app_promptsuite_shield.store."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_shield import config, store
+from luna_app_promptsuite_shield import config, store
 
 
 class ConfigStoreTests(unittest.TestCase):
@@ -23,21 +23,21 @@ class ConfigStoreTests(unittest.TestCase):
         self.home = Path(self.tmp.name) / "shield-home"
         self.env_patch = mock.patch.dict(
             os.environ,
-            {"PROMPTSUITE_SHIELD_HOME": str(self.home)},
+            {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": str(self.home)},
             clear=False,
         )
         self.env_patch.start()
         self.addCleanup(self.env_patch.stop)
-        os.environ.pop("PROMPTSUITE_SHIELD", None)
+        os.environ.pop("LUNA_APP_PROMPTSUITE_SHIELD", None)
 
     def test_data_dir_variants(self) -> None:
         self.assertEqual(config.data_dir(), self.home)
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": "", "XDG_DATA_HOME": "/tmp/xdg-test"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": "", "XDG_DATA_HOME": "/tmp/xdg-test"}):
             with mock.patch.object(sys, "platform", "linux"):
-                self.assertEqual(config.data_dir(), Path("/tmp/xdg-test/promptsuite-shield"))
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD_HOME": "", "LOCALAPPDATA": "/tmp/win-app"}):
+                self.assertEqual(config.data_dir(), Path("/tmp/xdg-test/luna-app-promptsuite-shield"))
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD_HOME": "", "LOCALAPPDATA": "/tmp/win-app"}):
             with mock.patch.object(sys, "platform", "win32"):
-                self.assertEqual(config.data_dir(), Path("/tmp/win-app/promptsuite-shield"))
+                self.assertEqual(config.data_dir(), Path("/tmp/win-app/luna-app-promptsuite-shield"))
 
     def test_config_roundtrip_and_sanitization(self) -> None:
         # Missing / invalid config falls back safely
@@ -138,10 +138,10 @@ class ConfigStoreTests(unittest.TestCase):
         self.assertEqual(eff["disabled_rules"], ["rule_a", "rule_b"])
         self.assertEqual(eff["allowlist"]["paths"], ["a/*", "b/*"])
 
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD": "0"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD": "0"}):
             self.assertTrue(config.env_bypass())
             self.assertFalse(config.effective_config(cfg)["enabled"])
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_SHIELD": "1"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_SHIELD": "1"}):
             self.assertFalse(config.env_bypass())
             self.assertTrue(config.effective_config(cfg, repo="demo")["enabled"])
 
@@ -202,7 +202,7 @@ class ConfigStoreTests(unittest.TestCase):
                 f.write(("ab" * 32) + "\n")
             raise FileExistsError("peer won")
 
-        with mock.patch("promptsuite_shield.store.os.link", side_effect=race_link):
+        with mock.patch("luna_app_promptsuite_shield.store.os.link", side_effect=race_link):
             self.assertEqual(store.hash_salt(), b"\xab" * 32)
         self.assertEqual(list(config.salt_path().parent.glob(".salt-*")), [])
 

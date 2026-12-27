@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from promptsuite import ops, vscode
+from luna_app_promptsuite import ops, vscode
 
 
 class TestUserSettingsPath(unittest.TestCase):
@@ -98,16 +98,16 @@ class TestReport(unittest.TestCase):
             '{\n  // Copilot\n  "chat.useHooks": true,\n  "%s": "/x/vscode.jsonl",\n}\n' % vscode.OTEL_KEY
         )
         (self.cop / "hooks").mkdir(parents=True)
-        (self.cop / "hooks" / "promptsuite_shield.json").write_text("{}", encoding="utf-8")
+        (self.cop / "hooks" / "luna_app_promptsuite_shield.json").write_text("{}", encoding="utf-8")
         (self.cop / "hooks" / "other.json").write_text("{}", encoding="utf-8")
         (self.cla).mkdir(parents=True)
-        (self.cla / "settings.json").write_text('{"hooks": {"x": "promptsuite_shield"}}', encoding="utf-8")
+        (self.cla / "settings.json").write_text('{"hooks": {"x": "luna_app_promptsuite_shield"}}', encoding="utf-8")
         r = self._report(telemetry_installed=True, which=lambda _n: "/usr/bin/code")
         self.assertEqual(r["settings"], "ok")
         self.assertIs(r["keys"]["chat.useHooks"], True)
         self.assertIsNone(r["keys"]["chat.hooks.showWarnings"])
         self.assertEqual(r["keys"][vscode.OTEL_KEY], "/x/vscode.jsonl")
-        self.assertEqual(r["copilot_hook_files"], ["promptsuite_shield.json"])
+        self.assertEqual(r["copilot_hook_files"], ["luna_app_promptsuite_shield.json"])
         self.assertTrue(r["claude_hooks_shared"])
         self.assertTrue(r["code_cli"])
         self.assertEqual(r["hints"], [])

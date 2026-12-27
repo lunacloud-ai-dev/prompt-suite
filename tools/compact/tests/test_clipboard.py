@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest import mock
 
-from promptsuite_compact import clipboard
+from luna_app_promptsuite_compact import clipboard
 
 
 class TestClipboard(unittest.TestCase):

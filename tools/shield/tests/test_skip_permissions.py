@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from promptsuite_shield import config, hook, rules
+from luna_app_promptsuite_shield import config, hook, rules
 
 
 def _cfg(mode: str | None = None) -> dict:
@@ -78,7 +78,7 @@ if __name__ == "__main__":
 
 class SkipPermissionsCliTests(unittest.TestCase):
     def test_config_subcommand_accepts_block_and_warn_only(self) -> None:
-        from promptsuite_shield import cli
+        from luna_app_promptsuite_shield import cli
 
         parser = cli.build_parser()
         args = parser.parse_args(["config", "skip-permissions", "warn"])

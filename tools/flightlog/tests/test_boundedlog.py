@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import boundedlog
+from luna_app_promptsuite_flightlog import boundedlog
 
 
 class BoundedLogTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class BoundedLogTests(unittest.TestCase):
         self.assertTrue(lines[0].startswith("a b c "))
         if sys.platform != "win32":
             self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
-        with mock.patch("promptsuite_flightlog.boundedlog.sys.platform", "win32"):
+        with mock.patch("luna_app_promptsuite_flightlog.boundedlog.sys.platform", "win32"):
             boundedlog.append_line(self.path, "win line")
 
     def test_file_never_grows_without_bound_and_keeps_newest_lines(self) -> None:

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import safe_git
+from luna_app_promptsuite_flightlog import safe_git
 
 
 class SafeGitTests(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""Tests for promptsuite.sources."""
+"""Tests for luna_app_promptsuite.sources."""
 
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from promptsuite import launcher, paths, sources
+from luna_app_promptsuite import launcher, paths, sources
 
 
 def _make_bundle(bundle: Path, version: str = "1.8.0") -> None:
     bundle.mkdir(parents=True, exist_ok=True)
-    for stem in ("promptsuite_telemetry", "promptsuite_compact", "promptsuite_library"):
+    for stem in ("luna_app_promptsuite_telemetry", "luna_app_promptsuite_compact", "luna_app_promptsuite_library"):
         (bundle / f"{stem}-{version}-py3-none-any.whl").write_bytes(b"whl")
 
 
@@ -38,7 +38,7 @@ class TestSources(unittest.TestCase):
     def test_resolve_repo_and_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            env = {"PROMPTSUITE_HOME": str(root / "suite")}
+            env = {"LUNA_APP_PROMPTSUITE_HOME": str(root / "suite")}
             repo = root / "repo"
             _make_repo(repo)
             bundle = root / "bundle"
@@ -67,27 +67,27 @@ class TestSources(unittest.TestCase):
             # sdist fallback & version from wheel
             sdist_dir = root / "sdist"
             sdist_dir.mkdir()
-            (sdist_dir / "promptsuite_telemetry-2.0.0.tar.gz").write_bytes(b"tar")
+            (sdist_dir / "luna_app_promptsuite_telemetry-2.0.0.tar.gz").write_bytes(b"tar")
             resolved_sdist = sources.resolve_source(from_arg=str(sdist_dir))
             self.assertEqual(resolved_sdist.version, "2.0.0")
 
     def test_archive_extraction_and_security(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            bundle_src = root / "promptsuite-1.8.0"
+            bundle_src = root / "luna-app-promptsuite-1.8.0"
             _make_bundle(bundle_src, "1.8.0")
 
             # Valid tar.gz and zip
-            tgz = root / "promptsuite-1.8.0.tar.gz"
+            tgz = root / "luna-app-promptsuite-1.8.0.tar.gz"
             with tarfile.open(tgz, "w:gz") as tf:
-                tf.add(bundle_src, arcname="promptsuite-1.8.0")
-            zfile = root / "promptsuite-1.8.0.zip"
+                tf.add(bundle_src, arcname="luna-app-promptsuite-1.8.0")
+            zfile = root / "luna-app-promptsuite-1.8.0.zip"
             with zipfile.ZipFile(zfile, "w") as zf:
                 for p in bundle_src.rglob("*"):
                     if p.is_file():
-                        zf.write(p, arcname=f"promptsuite-1.8.0/{p.relative_to(bundle_src)}")
+                        zf.write(p, arcname=f"luna-app-promptsuite-1.8.0/{p.relative_to(bundle_src)}")
 
-            with mock.patch.dict(os.environ, {"PROMPTSUITE_HOME": str(root / "suite")}):
+            with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_HOME": str(root / "suite")}):
                 res_tar = sources.resolve_source(from_arg=str(tgz))
                 self.assertEqual(res_tar.version, "1.8.0")
                 res_zip = sources.resolve_source(from_arg=str(zfile))
@@ -164,20 +164,20 @@ class TestSources(unittest.TestCase):
     def test_github_and_https_download_with_sha256_verification(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            bundle_src = root / "promptsuite-1.8.0"
+            bundle_src = root / "luna-app-promptsuite-1.8.0"
             _make_bundle(bundle_src, "1.8.0")
-            tgz = root / "promptsuite-1.8.0.tar.gz"
+            tgz = root / "luna-app-promptsuite-1.8.0.tar.gz"
             with tarfile.open(tgz, "w:gz") as tf:
-                tf.add(bundle_src, arcname="promptsuite-1.8.0")
+                tf.add(bundle_src, arcname="luna-app-promptsuite-1.8.0")
             tgz_bytes = tgz.read_bytes()
             digest = hashlib.sha256(tgz_bytes).hexdigest()
-            sums = f"{digest}  promptsuite-1.8.0.tar.gz\n".encode("utf-8")
+            sums = f"{digest}  luna-app-promptsuite-1.8.0.tar.gz\n".encode("utf-8")
             release_meta = json.dumps({
                 "tag_name": "v1.8.0",
                 "assets": [
                     {"name": "ignore.txt", "browser_download_url": "https://github.com/lunacloud-ai-dev/prompt-suite/releases/download/v1.8.0/ignore.txt"},
                     "bad",
-                    {"name": "promptsuite-1.8.0.tar.gz", "browser_download_url": "https://github.com/lunacloud-ai-dev/prompt-suite/releases/download/v1.8.0/promptsuite-1.8.0.tar.gz"},
+                    {"name": "luna-app-promptsuite-1.8.0.tar.gz", "browser_download_url": "https://github.com/lunacloud-ai-dev/prompt-suite/releases/download/v1.8.0/luna-app-promptsuite-1.8.0.tar.gz"},
                     {"name": "SHA256SUMS", "browser_download_url": "https://objects.githubusercontent.com/github-production-release-asset/SHA256SUMS"},
                 ],
             }).encode("utf-8")
@@ -186,34 +186,34 @@ class TestSources(unittest.TestCase):
                 url = req.full_url
                 if "releases/" in url and "download/" not in url:
                     return io.BytesIO(release_meta)
-                if url.endswith("promptsuite-1.8.0.tar.gz"):
+                if url.endswith("luna-app-promptsuite-1.8.0.tar.gz"):
                     return io.BytesIO(tgz_bytes)
                 if url.endswith("SHA256SUMS"):
                     return io.BytesIO(sums)
                 raise AssertionError(f"unexpected URL {url}")
 
             pub_dns = [ipaddress.ip_address("93.184.216.34")]
-            env = {"PROMPTSUITE_HOME": str(root / "suite")}
+            env = {"LUNA_APP_PROMPTSUITE_HOME": str(root / "suite")}
             with (
                 mock.patch.dict(os.environ, env, clear=False),
-                mock.patch("promptsuite.sources._resolve_host_ips", return_value=pub_dns),
-                mock.patch("promptsuite.sources._open_url", side_effect=fake_open_url),
+                mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=pub_dns),
+                mock.patch("luna_app_promptsuite.sources._open_url", side_effect=fake_open_url),
             ):
                 src = sources.resolve_source(github_version="1.8.0", use_github=True)
                 self.assertEqual(src.version, "1.8.0")
                 src_latest = sources.resolve_source(use_github=True)
                 self.assertEqual(src_latest.version, "1.8.0")
                 # Remote archive with sibling SHA256SUMS
-                src_https = sources.resolve_source(from_arg="https://example.com/dl/promptsuite-1.8.0.tar.gz")
+                src_https = sources.resolve_source(from_arg="https://example.com/dl/luna-app-promptsuite-1.8.0.tar.gz")
                 self.assertEqual(src_https.version, "1.8.0")
                 # Remote archive with explicit sha256 digest
-                src_pin = sources.resolve_source(from_arg="https://example.com/dl/promptsuite-1.8.0.tar.gz", sha256=digest)
+                src_pin = sources.resolve_source(from_arg="https://example.com/dl/luna-app-promptsuite-1.8.0.tar.gz", sha256=digest)
                 self.assertEqual(src_pin.version, "1.8.0")
                 # Explicit sha256 mismatch or invalid format cleans up downloaded archive
                 with self.assertRaises(sources.SourceError):
-                    sources.resolve_source(from_arg="https://example.com/dl/promptsuite-1.8.0.tar.gz", sha256="badhex")
+                    sources.resolve_source(from_arg="https://example.com/dl/luna-app-promptsuite-1.8.0.tar.gz", sha256="badhex")
                 with self.assertRaises(sources.SourceError):
-                    sources.resolve_source(from_arg="https://example.com/dl/promptsuite-1.8.0.tar.gz", sha256="0" * 64)
+                    sources.resolve_source(from_arg="https://example.com/dl/luna-app-promptsuite-1.8.0.tar.gz", sha256="0" * 64)
 
             # Non-HTTPS URL rejected
             with self.assertRaises(sources.SourceError):
@@ -221,7 +221,7 @@ class TestSources(unittest.TestCase):
 
             # SHA-256 mismatch and missing entry
             with self.assertRaises(sources.SourceError):
-                sources.verify_sha256sums(tgz, "badline\n" + "0" * 64 + "  promptsuite-1.8.0.tar.gz\n")
+                sources.verify_sha256sums(tgz, "badline\n" + "0" * 64 + "  luna-app-promptsuite-1.8.0.tar.gz\n")
             with self.assertRaises(sources.SourceError):
                 sources.verify_sha256sums(tgz, f"{digest}  other.tar.gz\n")
 
@@ -229,32 +229,32 @@ class TestSources(unittest.TestCase):
             evil_asset = json.dumps({
                 "tag_name": "v1.0.0",
                 "assets": [
-                    {"name": "promptsuite-1.0.0.tar.gz", "browser_download_url": "https://evil.example/a.tar.gz"},
+                    {"name": "luna-app-promptsuite-1.0.0.tar.gz", "browser_download_url": "https://evil.example/a.tar.gz"},
                     {"name": "SHA256SUMS", "browser_download_url": "https://github.com/lunacloud-ai-dev/prompt-suite/releases/download/v1.0.0/SHA256SUMS"},
                 ],
             }).encode("utf-8")
             with (
-                mock.patch("promptsuite.sources._resolve_host_ips", return_value=pub_dns),
-                mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(evil_asset)),
+                mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=pub_dns),
+                mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(evil_asset)),
             ):
                 with self.assertRaises(sources.SourceError):
                     sources.resolve_source(use_github=True)
 
             # Network/JSON error branches
-            with mock.patch("promptsuite.sources._resolve_host_ips", return_value=pub_dns):
-                with mock.patch("promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")):
+            with mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=pub_dns):
+                with mock.patch("luna_app_promptsuite.sources._open_url", side_effect=urllib.error.URLError("offline")):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(use_github=True)
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(b"not json")):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(b"not json")):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(use_github=True)
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(b"[]")):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(b"[]")):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(use_github=True)
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(b'{"tag_name": "v1"}')):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(b'{"tag_name": "v1"}')):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(use_github=True)
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(b'{"tag_name": "v1", "assets": []}')):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(b'{"tag_name": "v1", "assets": []}')):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(use_github=True)
 
@@ -301,7 +301,7 @@ class TestSources(unittest.TestCase):
 
         # Redirect handler blocks downgrade / loopback and allows HTTPS->HTTPS
         pub_dns = [ipaddress.ip_address("93.184.216.34")]
-        with mock.patch("promptsuite.sources._resolve_host_ips", return_value=pub_dns):
+        with mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=pub_dns):
             handler = sources._HttpsRedirectHandler()
             orig_req = urllib.request.Request("https://example.com/start")
             for redir in ("http://example.com/next", "https://127.0.0.1/next", "//192.168.1.1/next"):
@@ -319,14 +319,14 @@ class TestSources(unittest.TestCase):
                 self.assertEqual(sources._open_url(orig_req).read(), b"ok")
 
             # Download size cap
-            with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(b"x" * 20)):
+            with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(b"x" * 20)):
                 with self.assertRaises(sources.SourceError):
                     sources._fetch_bytes("https://example.com/big.tar.gz", max_bytes=10)
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            env = {"PROMPTSUITE_HOME": str(root / "suite")}
-            with mock.patch.dict(os.environ, env, clear=False), mock.patch("promptsuite.sources._resolve_host_ips", return_value=pub_dns):
+            env = {"LUNA_APP_PROMPTSUITE_HOME": str(root / "suite")}
+            with mock.patch.dict(os.environ, env, clear=False), mock.patch("luna_app_promptsuite.sources._resolve_host_ips", return_value=pub_dns):
                 # Invalid repo slug / version / URL filename
                 with self.assertRaises(sources.SourceError):
                     sources._download_github_release(version=None, repo="../evil")
@@ -336,32 +336,32 @@ class TestSources(unittest.TestCase):
                     sources.resolve_source(from_arg="https://example.com/bad%20name.tar.gz")
 
                 # Empty basename falls back to bundle.tar.gz and missing SHA256SUMS removes cached download
-                with mock.patch("promptsuite.sources._open_url", side_effect=[io.BytesIO(b"corrupt"), urllib.error.URLError("404")]):
+                with mock.patch("luna_app_promptsuite.sources._open_url", side_effect=[io.BytesIO(b"corrupt"), urllib.error.URLError("404")]):
                     with self.assertRaises(sources.SourceError):
                         sources.resolve_source(from_arg="https://example.com/")
                 self.assertFalse((paths.cache_dir() / "downloads" / "bundle.tar.gz").exists())
 
                 # Unsafe tag / asset name / failed sha256 cleanup
                 bad_tag = json.dumps({"tag_name": "../../evil", "assets": []}).encode("utf-8")
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(bad_tag)):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(bad_tag)):
                     with self.assertRaises(sources.SourceError):
                         sources._download_github_release(version="1.0.0", repo=None)
 
                 bad_asset = json.dumps({
                     "tag_name": "v1.0.0",
                     "assets": [
-                        {"name": "promptsuite-../evil.tar.gz", "browser_download_url": "https://github.com/a/b/releases/a"},
+                        {"name": "luna-app-promptsuite-../evil.tar.gz", "browser_download_url": "https://github.com/a/b/releases/a"},
                         {"name": "SHA256SUMS", "browser_download_url": "https://github.com/a/b/releases/s"},
                     ],
                 }).encode("utf-8")
-                with mock.patch("promptsuite.sources._open_url", return_value=io.BytesIO(bad_asset)):
+                with mock.patch("luna_app_promptsuite.sources._open_url", return_value=io.BytesIO(bad_asset)):
                     with self.assertRaises(sources.SourceError):
                         sources._download_github_release(version="1.0.0", repo=None)
 
                 mismatch_meta = json.dumps({
                     "tag_name": "v1.0.0",
                     "assets": [
-                        {"name": "promptsuite-1.0.0.tar.gz", "browser_download_url": "https://github.com/a/b/releases/a.tar.gz"},
+                        {"name": "luna-app-promptsuite-1.0.0.tar.gz", "browser_download_url": "https://github.com/a/b/releases/a.tar.gz"},
                         {"name": "SHA256SUMS", "browser_download_url": "https://github.com/a/b/releases/SHA256SUMS"},
                     ],
                 }).encode("utf-8")
@@ -371,12 +371,12 @@ class TestSources(unittest.TestCase):
                         return io.BytesIO(mismatch_meta)
                     if req.full_url.endswith("a.tar.gz"):
                         return io.BytesIO(b"tampered")
-                    return io.BytesIO(("0" * 64 + "  promptsuite-1.0.0.tar.gz\n").encode("utf-8"))
+                    return io.BytesIO(("0" * 64 + "  luna-app-promptsuite-1.0.0.tar.gz\n").encode("utf-8"))
 
-                with mock.patch("promptsuite.sources._open_url", side_effect=fake_mismatch):
+                with mock.patch("luna_app_promptsuite.sources._open_url", side_effect=fake_mismatch):
                     with self.assertRaises(sources.SourceError):
                         sources._download_github_release(version="1.0.0", repo=None)
-                self.assertFalse((paths.cache_dir() / "github-v1.0.0" / "promptsuite-1.0.0.tar.gz").exists())
+                self.assertFalse((paths.cache_dir() / "github-v1.0.0" / "luna-app-promptsuite-1.0.0.tar.gz").exists())
 
             # Null byte, corrupt archives, member count & extract byte caps
             with self.assertRaises(sources.SourceError):
@@ -494,15 +494,15 @@ class TestSources(unittest.TestCase):
         with mock.patch.object(sources, "_in_virtualenv", return_value=True):
             self.assertEqual(sources.build_install_cmd("pip", d), [*pip, "install", str(d)])
         self.assertEqual(
-            sources.build_uninstall_cmd("uv", "promptsuite-compact"), ["uv", "pip", "uninstall", "--python", py, "promptsuite-compact"]
+            sources.build_uninstall_cmd("uv", "luna-app-promptsuite-compact"), ["uv", "pip", "uninstall", "--python", py, "luna-app-promptsuite-compact"]
         )
-        self.assertEqual(sources.build_uninstall_cmd("pip", "promptsuite-compact"), [*pip, "uninstall", "-y", "promptsuite-compact"])
+        self.assertEqual(sources.build_uninstall_cmd("pip", "luna-app-promptsuite-compact"), [*pip, "uninstall", "-y", "luna-app-promptsuite-compact"])
         cmd = sources.build_install_cmd("uv", p)
         self.assertEqual(cmd[:3], ["uv", "pip", "install"])  # never `uv tool install`
         self.assertNotIn("pipx", cmd)
 
     def test_pipx_is_never_used(self) -> None:
-        p = Path("/tmp/promptsuite_compact-1.8.0-py3-none-any.whl")
+        p = Path("/tmp/luna_app_promptsuite_compact-1.8.0-py3-none-any.whl")
         with mock.patch.object(sources.shutil, "which", return_value="/usr/bin/pipx"):
             self.assertNotIn("pipx", sources.build_install_cmd("pip", p, force=True)[0])
-            self.assertNotIn("pipx", sources.build_uninstall_cmd("pip", "promptsuite-compact")[0])
+            self.assertNotIn("pipx", sources.build_uninstall_cmd("pip", "luna-app-promptsuite-compact")[0])

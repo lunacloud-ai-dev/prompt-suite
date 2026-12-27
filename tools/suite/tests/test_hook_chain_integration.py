@@ -34,7 +34,7 @@ class TestInstallRoundTrip(CrossToolCase):
         cmds = self.hook_commands("UserPromptSubmit")
         self.assertEqual(cmds[0], "my-linter")
         for tool in HOOK_TOOLS:
-            self.assertEqual(cmds.count(f"promptsuite-{tool}"), 1, tool)
+            self.assertEqual(cmds.count(f"luna-app-promptsuite-{tool}"), 1, tool)
         self.assertEqual(self.load_settings()["model"], "opus")
 
     def test_init_is_idempotent(self) -> None:
@@ -87,12 +87,12 @@ class TestInstallRoundTrip(CrossToolCase):
         self.assertTrue(files, "no Copilot hook files written")
         text = "\n".join(p.read_text(encoding="utf-8") for p in files)
         for tool in HOOK_TOOLS:
-            self.assertIn(f"promptsuite_{tool}", text)
+            self.assertIn(f"luna_app_promptsuite_{tool}", text)
         for tool in HOOK_TOOLS:
             self.assertEqual(self.cli(tool, "uninstall").returncode, 0, tool)
         for path in files:
             if path.exists():
-                self.assertNotIn("promptsuite-", path.read_text(encoding="utf-8"))
+                self.assertNotIn("luna-app-promptsuite-", path.read_text(encoding="utf-8"))
 
 
 class TestPromptChain(CrossToolCase):
@@ -106,8 +106,8 @@ class TestPromptChain(CrossToolCase):
         self.assertEqual(set(results), set(HOOK_TOOLS))
         for tool, res in results.items():
             self.assertEqual((res.returncode, res.stdout.strip()), (0, ""), f"{tool}: {res.stderr}")
-        self.assertEqual(db_count(self.root / "tel" / "promptsuite-telemetry.db", "prompts"), 1)
-        self.assertEqual(db_count(self.root / "est" / "promptsuite-estimate.db", "estimates"), 1)
+        self.assertEqual(db_count(self.root / "tel" / "luna-app-promptsuite-telemetry.db", "prompts"), 1)
+        self.assertEqual(db_count(self.root / "est" / "luna-app-promptsuite-estimate.db", "estimates"), 1)
 
     def test_secret_prompt_is_blocked_by_shield_only_and_never_stored(self) -> None:
         prompt = f"my key is {FAKE_SECRET}"
@@ -128,7 +128,7 @@ class TestPromptChain(CrossToolCase):
             return {t: (json.loads(r.stdout) if r.stdout.strip() else None) for t, r in res.items()}
 
         safe = pre("ls")
-        self.assertIn(" promptsuite_compact run", json.dumps(safe["compact"]))
+        self.assertIn(" luna_app_promptsuite_compact run", json.dumps(safe["compact"]))
         self.assertIsNone(safe["shield"])
         risky = pre("rm -rf /")
         hso = risky["shield"]["hookSpecificOutput"]  # type: ignore[index]
@@ -143,7 +143,7 @@ class TestPromptChain(CrossToolCase):
                         self.assertNotIn("Traceback", res.stderr)
 
     def test_corrupt_databases_do_not_break_hooks(self) -> None:
-        for tool, name in (("tel", "promptsuite-telemetry"), ("est", "promptsuite-estimate"), ("cmp", "promptsuite-compact"), ("fl", "index")):
+        for tool, name in (("tel", "luna-app-promptsuite-telemetry"), ("est", "luna-app-promptsuite-estimate"), ("cmp", "luna-app-promptsuite-compact"), ("fl", "index")):
             (self.root / tool).mkdir(exist_ok=True)
             (self.root / tool / f"{name}.db").write_bytes(b"garbage, not a sqlite file" * 10)
         results = self.run_chain("UserPromptSubmit", self.payload("UserPromptSubmit", prompt="hello"))
@@ -156,7 +156,7 @@ class TestPromptChain(CrossToolCase):
         prompt = f"key {FAKE_SECRET}"
         res = self.run_chain("UserPromptSubmit", self.payload("UserPromptSubmit", prompt=prompt))
         self.assertEqual(res["shield"].stdout.strip(), "")
-        self.assertIn("promptsuite-shield", self.hook_commands("UserPromptSubmit"))
+        self.assertIn("luna-app-promptsuite-shield", self.hook_commands("UserPromptSubmit"))
 
 
 class TestPathsAndConcurrency(CrossToolCase):
@@ -170,7 +170,7 @@ class TestPathsAndConcurrency(CrossToolCase):
         self.assertEqual(json.loads(results["shield"].stdout)["decision"], "block")
         for tool, res in results.items():
             self.assertEqual(res.returncode, 0, f"{tool}: {res.stderr}")
-        self.assertTrue((self.root / "tel" / "promptsuite-telemetry.db").exists())
+        self.assertTrue((self.root / "tel" / "luna-app-promptsuite-telemetry.db").exists())
 
     def test_parallel_hook_invocations_do_not_lose_or_corrupt_rows(self) -> None:
         self.init_all()
@@ -185,8 +185,8 @@ class TestPathsAndConcurrency(CrossToolCase):
             codes = list(pool.map(fire, range(n)))
         for per_run in codes:
             self.assertEqual(set(per_run.values()), {0}, per_run)
-        self.assertEqual(db_count(self.root / "tel" / "promptsuite-telemetry.db", "prompts"), n)
-        self.assertEqual(db_count(self.root / "est" / "promptsuite-estimate.db", "estimates"), n)
+        self.assertEqual(db_count(self.root / "tel" / "luna-app-promptsuite-telemetry.db", "prompts"), n)
+        self.assertEqual(db_count(self.root / "est" / "luna-app-promptsuite-estimate.db", "estimates"), n)
         verify = self.cli("telemetry", "verify")
         self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
         verify_fl = self.cli("flightlog", "verify")
@@ -215,7 +215,7 @@ class TestCliContracts(CrossToolCase):
             self.assertEqual(self.cli(tool, "no-such-command").returncode, 2, tool)
             res = self.cli(tool, "--version")
             self.assertEqual(res.returncode, 0, tool)
-            self.assertTrue(res.stdout.startswith("promptsuite" if tool == "suite" else f"promptsuite-{tool}"), res.stdout)
+            self.assertTrue(res.stdout.startswith("luna_app_promptsuite" if tool == "suite" else f"luna-app-promptsuite-{tool}"), res.stdout)
 
     def test_all_tool_versions_match_the_suite(self) -> None:
         versions = {
@@ -247,7 +247,7 @@ class TestMissionControlRealCli(CrossToolCase):
         from unittest import mock
 
         for patcher in (
-            mock.patch("promptsuite.registry.tool_installed", return_value=True),
+            mock.patch("luna_app_promptsuite.registry.tool_installed", return_value=True),
             mock.patch("sys.executable", tools_python()),
         ):
             patcher.start()
@@ -259,7 +259,7 @@ class TestMissionControlRealCli(CrossToolCase):
 
         from _helpers import wait_idle
 
-        from promptsuite.control import jobs
+        from luna_app_promptsuite.control import jobs
 
         with mock.patch.dict(os.environ, self.env):
             runner = jobs.JobRunner()

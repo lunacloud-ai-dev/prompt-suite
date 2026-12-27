@@ -10,6 +10,14 @@ improvements" when there are none. Add a curated section for a `feat:` or
 `fix:` change when the commit title is not clear to a user. Technical detail
 stays in the module changelogs.
 
+## 7.0.0 - 2026-12-27
+
+### Changed
+
+- **New name: `luna-app-promptsuite`.** The slash command is `/luna-app-promptsuite` (it was `/promptsuite`). The Python package is `luna_app_promptsuite`, the tools are `luna-app-promptsuite-<tool>` and run as `python -m luna_app_promptsuite_<tool>`, and the environment variables start with `LUNA_APP_PROMPTSUITE_`. The GitHub repository name and the website address do not change.
+- **Upgrade with the installer.** It removes the old `/promptsuite` command, the old hooks and packages, and moves your data folders to the new names. Nothing is deleted, so telemetry and Flightlog records stay. Run `python scripts/install.py --upgrade` (or `--repair`) and then check with `python -m luna_app_promptsuite doctor`.
+- **Committed project libraries move too.** A repository that keeps prompt templates in `.promptsuite-library/` should rename that folder to `.luna-app-promptsuite-library/`.
+
 ## 6.7.7 - 2026-12-26
 
 ### Fixed

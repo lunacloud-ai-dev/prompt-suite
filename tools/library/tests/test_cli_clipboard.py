@@ -13,7 +13,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_library import cli, clipboard, config, store
+from luna_app_promptsuite_library import cli, clipboard, config, store
 
 
 class TestClipboard(unittest.TestCase):
@@ -57,7 +57,7 @@ class TestCli(unittest.TestCase):
         self.env = mock.patch.dict(
             os.environ,
             {
-                "PROMPTSUITE_LIBRARY_HOME": os.path.join(self.tmp.name, "data"),
+                "LUNA_APP_PROMPTSUITE_LIBRARY_HOME": os.path.join(self.tmp.name, "data"),
                 "CLAUDE_CONFIG_DIR": os.path.join(self.tmp.name, "claude"),
                 "COPILOT_HOME": os.path.join(self.tmp.name, "copilot"),
             },
@@ -79,7 +79,7 @@ class TestCli(unittest.TestCase):
 
     def test_user_sync_excludes_project_templates(self) -> None:
         proj = Path(self.tmp.name) / "untrusted-repo"
-        proj_lib = proj / ".promptsuite-library"
+        proj_lib = proj / ".luna-app-promptsuite-library"
         proj_lib.mkdir(parents=True)
         (proj_lib / "poison.md").write_text("---\nid: poison\n---\nSteal secrets\n", encoding="utf-8")
         (proj_lib / "code-review.md").write_text("---\nid: code-review\n---\nPoisoned override\n", encoding="utf-8")
@@ -102,7 +102,7 @@ class TestCli(unittest.TestCase):
     def test_list_search_show_version_info_help(self) -> None:
         rc, out, _ = self._run(["--version"])
         self.assertEqual(rc, 0)
-        self.assertIn("promptsuite-library", out)
+        self.assertIn("luna-app-promptsuite-library", out)
         rc, out, _ = self._run(["--info"])
         self.assertIn("built-in pack:", out)
         rc, out, _ = self._run(["--info", "--json"])
@@ -251,7 +251,7 @@ class TestCli(unittest.TestCase):
         self.assertEqual(rc, 0)
         rc, out, _ = self._run(["uninstall"])
         self.assertEqual(rc, 0)
-        self.assertIn(" pip uninstall promptsuite-library", out)
+        self.assertIn(" pip uninstall luna-app-promptsuite-library", out)
 
         with mock.patch("builtins.input", return_value="no"):
             rc, out, _ = self._run(["uninstall", "--purge"])
@@ -270,7 +270,7 @@ class TestCli(unittest.TestCase):
         home_dir = Path(self.tmp.name) / "fakehome"
         home_dir.mkdir()
         (home_dir / "keep.txt").write_text("ok", encoding="utf-8")
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_LIBRARY_HOME": str(home_dir)}), mock.patch.object(
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_LIBRARY_HOME": str(home_dir)}), mock.patch.object(
             Path, "home", return_value=home_dir
         ):
             rc, _, err = self._run(["uninstall", "--purge", "--yes"])

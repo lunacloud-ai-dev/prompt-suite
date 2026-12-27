@@ -4,8 +4,8 @@
     python scripts/install.py                 asks: install, upgrade all, uninstall all, or quit; then yes/no
     python scripts/install.py --yes           install everything without asking
     python scripts/install.py --upgrade --yes      reinstall every tool from the new release and refresh hooks
-    python scripts/install.py --uninstall --yes    remove every tool, its hooks, the /promptsuite skill and settings entries
-    python scripts/install.py --repair --yes      reinstall missing or modified tool code, then rewrite hooks and /promptsuite
+    python scripts/install.py --uninstall --yes    remove every tool, its hooks, the /luna-app-promptsuite skill and settings entries
+    python scripts/install.py --repair --yes      reinstall missing or modified tool code, then rewrite hooks and /luna-app-promptsuite
     python scripts/install.py --uninstall --yes --purge   also delete the tools' data and the .bak backups (prompts, audit evidence)
     python scripts/install.py --yes --hosts claude   hooks for Claude Code only (copilot, both, none)
     python scripts/install.py --yes --enable-all     install, then turn every tool on (--disable-all: leave them off)
@@ -13,14 +13,14 @@
 
 Why this exists: no console-script `.exe` launchers, no uv requirement, no `sha256sum`.
 Tools install into the interpreter that runs this script (`uv pip install --python <it>` when
-uv is on PATH, else `<it> -m pip install`). Hooks and `/promptsuite` then call
-`<that python> -m promptsuite_<tool>`, which managed Windows clients and the Copilot CLI sandbox accept.
+uv is on PATH, else `<it> -m pip install`). Hooks and `/luna-app-promptsuite` then call
+`<that python> -m luna_app_promptsuite_<tool>`, which managed Windows clients and the Copilot CLI sandbox accept.
 
 Stdlib only; Python 3.10+. Sources, first match wins:
-  --source DIR   a directory of tools/<name> folders (a checkout) or of promptsuite_*.whl files (a release bundle)
+  --source DIR   a directory of tools/<name> folders (a checkout) or of luna_app_promptsuite_*.whl files (a release bundle)
   next to this script: ../tools (a checkout) or the bundle folder this script ships in
 Verify a downloaded archive without sha256sum:
-    python scripts/install.py --verify promptsuite-X.Y.Z.zip [--checksums SHA256SUMS]
+    python scripts/install.py --verify luna-app-promptsuite-X.Y.Z.zip [--checksums SHA256SUMS]
     python scripts/install.py --check                      only check prerequisites: Python 3.10+, pip; uv optional
 """
 
@@ -48,13 +48,14 @@ TOOLS = ("telemetry", "compact", "library", "shield", "estimate", "flightlog", "
 
 
 class _Naming:
-    """`PACKAGE.format("shield")` is the dist name and `MODULE.format("shield")` the import name; the suite CLI is just `promptsuite`."""
+    """`PACKAGE.format("shield")` is the dist name and `MODULE.format("shield")` the import name; the suite CLI is just the suite name."""
 
     def __init__(self, sep: str) -> None:
         self.sep = sep
+        self.base = "luna-app-promptsuite" if sep == "-" else "luna_app_promptsuite"  # dist names use hyphens, imports underscores
 
     def format(self, tool: str) -> str:
-        return "promptsuite" if tool == "suite" else f"promptsuite{self.sep}{tool}"
+        return self.base if tool == "suite" else f"{self.base}{self.sep}{tool}"
 
 
 PACKAGE = _Naming("-")
@@ -65,7 +66,7 @@ ROUTER_REMOVED_NOTE = (
 )
 
 
-TOGGLE_TOOLS = ("telemetry", "compact", "shield", "estimate", "flightlog")  # tools `promptsuite on/off` switches (router, library are manual)
+TOGGLE_TOOLS = ("telemetry", "compact", "shield", "estimate", "flightlog")  # tools `luna_app_promptsuite on/off` switches (router, library are manual)
 
 
 def py_cmd(*args: str) -> str:
@@ -89,11 +90,11 @@ class InstallError(Exception):
 
 
 def find_source(explicit: str | None, here: Path | None = None) -> Path:
-    """The directory holding tools/<name> folders or promptsuite_*.whl files."""
+    """The directory holding tools/<name> folders or luna_app_promptsuite_*.whl files."""
     here = here or Path(__file__).resolve().parent
     candidates = [Path(os.path.abspath(explicit))] if explicit else [here.parent / "tools", here, here.parent]
     for cand in candidates:
-        if cand.is_dir() and (_has_tool_dirs(cand) or any(cand.glob("promptsuite_*.whl"))):
+        if cand.is_dir() and (_has_tool_dirs(cand) or any(cand.glob("luna_app_promptsuite_*.whl"))):
             return cand
     where = explicit or f"{here.parent / 'tools'} or {here}"
     raise InstallError(f"no PromptSuite tools found in {where}; pass --source DIR (a checkout or an unzipped release bundle)")
@@ -299,11 +300,11 @@ def do_repair(
     tools: list[str], source: Path, installer: str, hosts: list[str], *, dry_run: bool, runner: Runner | None = None,
     no_build_isolation: bool = False, out=print,
 ) -> int:
-    """Reinstall missing or modified packages, delete stray files in them, then rewrite hooks and /promptsuite.
+    """Reinstall missing or modified packages, delete stray files in them, then rewrite hooks and /luna-app-promptsuite.
 
     Hooks and skills are removed and registered again, so edited or deleted entries return to the released form.
     Your settings, data and other hooks are not touched. A skill file you edited that lost its
-    "managed by promptsuite" marker is left alone by design."""
+    "managed by luna_app_promptsuite" marker is left alone by design."""
     runner = runner or run
     broken: list[str] = []
     for tool in tools:
@@ -407,7 +408,7 @@ def do_uninstall(
     tools: list[str], installer: str, *, dry_run: bool, hosts: list[str] | None = None, remove_packages: bool = True,
     purge: bool = False, runner: Runner | None = None, installed: Callable[[str], bool] | None = None, out=print,
 ) -> dict[str, str]:
-    """Remove hooks for the chosen hosts (`python -m promptsuite_<tool> uninstall [--host]`), then the package. Reverse order."""
+    """Remove hooks for the chosen hosts (`python -m luna_app_promptsuite_<tool> uninstall [--host]`), then the package. Reverse order."""
     runner = runner or run
     installed = installed or is_installed
     hosts = list(HOSTS) if hosts is None else hosts
@@ -455,9 +456,9 @@ def _config_dirs(environ: Mapping[str, str] | None = None) -> tuple[Path, Path]:
 
 
 def remove_backups(environ: Mapping[str, str] | None = None, *, dry_run: bool = False, out=print) -> int:
-    """Delete the timestamped `.bak-*` copies our tools made of settings.json and promptsuite_*.json. Returns the count."""
+    """Delete the timestamped `.bak-*` copies our tools made of settings.json and luna_app_promptsuite_*.json. Returns the count."""
     claude, copilot = _config_dirs(environ)
-    found = [*claude.glob("settings.json.bak-*"), *(copilot / "hooks").glob("promptsuite_*.json.bak-*")]
+    found = [*claude.glob("settings.json.bak-*"), *(copilot / "hooks").glob("luna_app_promptsuite_*.json.bak-*")]
     for path in found:
         out(f"{'would remove' if dry_run else 'removing'} backup {path}")
         if not dry_run:
@@ -469,7 +470,7 @@ def remove_backups(environ: Mapping[str, str] | None = None, *, dry_run: bool = 
 
 
 def leftovers(environ: Mapping[str, str] | None = None) -> list[str]:
-    """Files an uninstall should have removed (hooks, /promptsuite skills) but that are still there."""
+    """Files an uninstall should have removed (hooks, /luna-app-promptsuite skills) but that are still there."""
     claude, copilot = _config_dirs(environ)
     left: list[str] = []
     try:
@@ -477,14 +478,14 @@ def leftovers(environ: Mapping[str, str] | None = None) -> list[str]:
             left.append(str(claude / "settings.json") + " (still lists PromptSuite hooks)")
     except OSError:
         pass
-    left += [str(p) for p in (copilot / "hooks").glob("promptsuite_*.json")]
-    left += [str(p) for p in (claude / "skills" / "promptsuite", copilot / "skills" / "promptsuite") if p.exists()]
+    left += [str(p) for p in (copilot / "hooks").glob("luna_app_promptsuite_*.json")]
+    left += [str(p) for p in (claude / "skills" / "luna-app-promptsuite", copilot / "skills" / "luna-app-promptsuite") if p.exists()]
     return left
 
 
 DATA_DIR_NAMES = (
-    "promptsuite-telemetry", "promptsuite-compact", "promptsuite-library",
-    "promptsuite-shield", "promptsuite-estimate", "promptsuite-flightlog",
+    "luna-app-promptsuite-telemetry", "luna-app-promptsuite-compact", "luna-app-promptsuite-library",
+    "luna-app-promptsuite-shield", "luna-app-promptsuite-estimate", "luna-app-promptsuite-flightlog",
 )
 
 
@@ -515,7 +516,7 @@ def file_mode_warnings(environ: Mapping[str, str] | None = None) -> list[str]:
                 f"Fix: chmod -R go-rwx {path}"
             )
 
-    for path in (claude / "settings.json", *sorted((copilot / "hooks").glob("promptsuite_*.json"))):
+    for path in (claude / "settings.json", *sorted((copilot / "hooks").glob("luna_app_promptsuite_*.json"))):
         if path.exists():
             _check(path, data=False)
     for base in _data_bases(environ):
@@ -526,12 +527,20 @@ def file_mode_warnings(environ: Mapping[str, str] | None = None) -> list[str]:
     return warnings
 
 
-# ---- old names (before the promptsuite rename) ----------------------------------------------------
+# ---- old names (before the luna-app-promptsuite rename) ---------------------------------------------------
 # No compatibility layer: the tools only know the new names. This one-off step, run by install, upgrade
-# and repair, moves what the old `prompt-*` release left behind so nothing fails or is lost silently.
+# and repair, moves what earlier releases left behind (`prompt-*` before 5.x, `promptsuite*` before 6.0)
+# so nothing fails or is lost silently. Data folders are moved, never deleted, so recorded evidence stays.
 
-OLD_TOOLS = ("telemetry", "compact", "library", "shield", "estimate")
-_OLD_HOOK_RE = re.compile(r"prompt[-_](?:suite|telemetry|compact|library|shield|estimate)(?![a-z])")
+OLD_TOOLS = ("telemetry", "compact", "library", "shield", "estimate", "flightlog")
+OLD_BASES = ("prompt-suite", *(f"prompt-{t}" for t in OLD_TOOLS))  # generation 1
+OLD_BASES_6 = ("promptsuite", *(f"promptsuite-{t}" for t in OLD_TOOLS + ("suite",)))  # generation 2
+# A hook entry or status line still running an old module. The lookbehinds keep the new
+# `luna_app_promptsuite_<tool>` names out of the match.
+_OLD_HOOK_RE = re.compile(
+    r"(?<!luna_app_)(?<!luna-app-)(?:prompt[-_](?:suite|telemetry|compact|library|shield|estimate|flightlog)"
+    r"|promptsuite[-_](?:telemetry|compact|library|shield|estimate|flightlog))(?![a-z])"
+)
 
 
 def _data_bases(environ: Mapping[str, str] | None = None) -> list[Path]:
@@ -542,24 +551,34 @@ def _data_bases(environ: Mapping[str, str] | None = None) -> list[Path]:
 
 
 def old_installation(environ: Mapping[str, str] | None = None) -> dict[str, list[str]]:
-    """What an earlier `prompt-*` release left: pip packages, Copilot hook files, Claude hook entries, data folders."""
+    """What earlier releases left: pip packages, Copilot hook files, Claude hook entries, data folders."""
     import importlib.metadata as md
 
     claude, copilot = _config_dirs(environ)
-    found: dict[str, list[str]] = {"packages": [], "copilot_hooks": [], "claude_settings": [], "data": []}
-    for name in ("prompt-suite", *(f"prompt-{t}" for t in OLD_TOOLS)):
+    found: dict[str, list[str]] = {"packages": [], "copilot_hooks": [], "claude_settings": [], "data": [], "skills": []}
+    for name in (*OLD_BASES, *OLD_BASES_6):
         try:
             md.version(name)
             found["packages"].append(name)
         except md.PackageNotFoundError:
             pass
-    found["copilot_hooks"] = [str(p) for p in sorted((copilot / "hooks").glob("prompt_*.json"))]
+    found["copilot_hooks"] = [
+        str(p) for pattern in ("prompt_*.json", "promptsuite_*.json") for p in sorted((copilot / "hooks").glob(pattern))
+    ]
     if _strip_old_claude_hooks(claude / "settings.json", write=False):
         found["claude_settings"].append(str(claude / "settings.json"))
     for base in _data_bases(environ):
-        for old in ("prompt-suite", *(f"prompt-{t}" for t in OLD_TOOLS)):
+        for old in (*OLD_BASES, *OLD_BASES_6):
             if (base / old).is_dir():
                 found["data"].append(str(base / old))
+    # The pre-6.0 `/promptsuite` skill, only where it is ours (the marker is checked by slash.remove).
+    for host_dir in (claude, copilot):
+        skill = host_dir / "skills" / "promptsuite" / "SKILL.md"
+        try:
+            if skill.is_file() and "managed by promptsuite" in skill.read_text(encoding="utf-8"):
+                found["skills"].append(str(skill))
+        except OSError:
+            pass
     return found
 
 
@@ -599,7 +618,7 @@ def _strip_old_claude_hooks(path: Path, *, write: bool = True) -> int:
         del data["statusLine"]
         removed += 1
     if removed and write:
-        backup = path.with_name(path.name + ".bak-promptsuite-rename")
+        backup = path.with_name(path.name + ".bak-luna-app-promptsuite-rename")
         raw_bytes = path.read_bytes()
         mode = os.stat(path).st_mode & 0o777
         try:
@@ -625,16 +644,26 @@ def _strip_old_claude_hooks(path: Path, *, write: bool = True) -> int:
     return removed
 
 
+def _new_data_name(old_name: str) -> str:
+    """`prompt-suite` / `promptsuite` -> `luna-app-promptsuite`; `prompt-x` / `promptsuite-x` -> `luna-app-promptsuite-x`."""
+    if old_name in ("prompt-suite", "promptsuite"):
+        return "luna-app-promptsuite"
+    for prefix in ("prompt-", "promptsuite-"):
+        if old_name.startswith(prefix):
+            return "luna-app-promptsuite-" + old_name[len(prefix):]
+    return old_name
+
+
 def _move_old_data(old: Path) -> str:
-    """`prompt-x` -> `promptsuite-x` (`prompt-suite` -> `promptsuite`), files inside renamed the same way."""
-    new_name = "promptsuite" if old.name == "prompt-suite" else old.name.replace("prompt-", "promptsuite-", 1)
+    """Rename an old data folder and the files inside it to the new names. Nothing is deleted."""
+    new_name = _new_data_name(old.name)
     new = old.with_name(new_name)
     if new.exists():
         return f"kept {old} (the new folder {new} already exists; merge by hand)"
     os.rename(old, new)
     for child in sorted(new.iterdir()):
-        for prefix in (old.name, old.name.replace("-", "_")):
-            if child.name.startswith(prefix):
+        for prefix in (old.name, old.name.replace("-", "_"), old.name.replace("prompt-", "prompt_", 1)):
+            if prefix and child.name.startswith(prefix):
                 child.rename(child.with_name(new_name + child.name[len(prefix):]))
                 break
     return f"moved {old} -> {new}"
@@ -644,10 +673,20 @@ def migrate_old_names(
     installer: str, *, dry_run: bool, runner: Runner | None = None,
     environ: Mapping[str, str] | None = None, out=print,
 ) -> bool:
-    """Clean up an earlier `prompt-*` install. True if the new tools can continue (nothing blocking failed)."""
+    """Clean up an earlier install under an old name. True if the new tools can continue (nothing blocking failed)."""
     runner = runner or run
     found = old_installation(environ)
     ok = True
+    for path in found["skills"]:
+        out(f"{'would remove' if dry_run else 'removing'} the old /promptsuite skill {path}")
+        if not dry_run:
+            try:
+                Path(path).unlink()
+                with contextlib.suppress(OSError):
+                    Path(path).parent.rmdir()
+            except OSError as exc:
+                out(f"  could not remove {path}: {exc}")
+                ok = False
     for path in found["claude_settings"]:
         out(f"{'would remove' if dry_run else 'removing'} old prompt_* hooks from {path}")
         if not dry_run:
@@ -682,7 +721,7 @@ def migrate_old_names(
 
 HOSTS = ("claude", "copilot")
 HOST_NAMES = {"claude": "Claude Code", "copilot": "Copilot CLI"}
-_OURS_RE = re.compile(r"promptsuite[-_](?:shield|compact|estimate|telemetry|flightlog)")
+_OURS_RE = re.compile(r"promptsuite[-_](?:shield|compact|estimate|telemetry|flightlog)")  # new and pre-6.0 names
 
 
 def parse_hosts(value: str | None) -> list[str] | None:
@@ -711,7 +750,7 @@ def detect_hosts(environ: Mapping[str, str] | None = None) -> list[str]:
     except OSError:
         pass
     copilot_dir = Path(env.get("COPILOT_HOME") or Path.home() / ".copilot") / "hooks"
-    if copilot_dir.is_dir() and any(copilot_dir.glob("promptsuite_*.json")):
+    if copilot_dir.is_dir() and any(copilot_dir.glob("luna_app_promptsuite_*.json")):
         found.append("copilot")
     return found
 
@@ -726,13 +765,13 @@ def register_hooks(
 ) -> int:
     runner = runner or run
     hosts = list(HOSTS) if hosts is None else hosts
-    cmd = [sys.executable, "-m", "promptsuite", "init", "--apply"]
+    cmd = [sys.executable, "-m", "luna_app_promptsuite", "init", "--apply"]
     cmd += host_flags(hosts)  # one host only: the other is left untouched
     names = " and ".join(HOST_NAMES[h] for h in hosts)
     if dry_run:
         out(f"would run {' '.join(cmd)}")
         return 0
-    out(f"Registering hooks and /promptsuite for {names} ...")
+    out(f"Registering hooks and /luna-app-promptsuite for {names} ...")
     proc = runner(cmd)
     for line in (proc.stdout or "").strip().splitlines():
         out(f"  {line}")
@@ -744,14 +783,14 @@ def register_hooks(
 def toggle_all(
     enable: bool, tools: list[str], *, dry_run: bool, runner: Runner | None = None, out=print
 ) -> int:
-    """Turn every installed tool on or off with `<python> -m promptsuite on|off --only ...`.
+    """Turn every installed tool on or off with `<python> -m luna_app_promptsuite on|off --only ...`.
 
     On/off is a per-tool switch, not per host: it applies to whichever hosts have hooks registered."""
     verb = "on" if enable else "off"
     names = [t for t in tools if t in TOGGLE_TOOLS]
     if not names:
         return 0
-    cmd = [sys.executable, "-m", "promptsuite", verb, "--only", ",".join(names)]
+    cmd = [sys.executable, "-m", "luna_app_promptsuite", verb, "--only", ",".join(names)]
     if dry_run:
         out(f"would run {' '.join(cmd)}")
         return 0
@@ -786,7 +825,7 @@ def choose_hosts(
     chosen = []
     for host in candidates:
         default = True if mode != "upgrade" or not have else host in have
-        verb = "Remove hooks and /promptsuite from" if mode == "uninstall" else "Register hooks and /promptsuite for"
+        verb = "Remove hooks and /luna-app-promptsuite from" if mode == "uninstall" else "Register hooks and /luna-app-promptsuite for"
         if ask_yes_no(f"{verb} {HOST_NAMES[host]}?", default=default, input_fn=input_fn):
             chosen.append(host)
     return chosen
@@ -830,7 +869,7 @@ def ask_mode(input_fn: Callable[[str], str] = input) -> str:
 def parse_tools(only: str | None) -> list[str]:
     if not only:
         return list(TOOLS)
-    wanted = [t.strip().removeprefix("promptsuite-") for t in only.split(",") if t.strip()]
+    wanted = [t.strip().removeprefix("luna-app-promptsuite-") for t in only.split(",") if t.strip()]
     bad = [t for t in wanted if t not in TOOLS]
     if bad:
         raise InstallError(f"unknown tool(s): {', '.join(bad)}; choose from {', '.join(TOOLS)}")
@@ -842,11 +881,11 @@ def build_parser() -> argparse.ArgumentParser:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--install", action="store_true", help="install without choosing from the menu")
     mode.add_argument("--upgrade", action="store_true", help="upgrade every tool (reinstall from --source) and refresh hooks")
-    mode.add_argument("--repair", action="store_true", help="reinstall missing or modified tool code and rewrite hooks and /promptsuite")
+    mode.add_argument("--repair", action="store_true", help="reinstall missing or modified tool code and rewrite hooks and /luna-app-promptsuite")
     mode.add_argument("--uninstall", action="store_true", help="uninstall without choosing from the menu")
     p.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation (default mode: install)")
     p.add_argument("--only", help="comma-separated tools (telemetry,compact,library,shield,estimate,flightlog,suite)")
-    p.add_argument("--source", help="folder with tools/<name> directories or promptsuite_*.whl files")
+    p.add_argument("--source", help="folder with tools/<name> directories or luna_app_promptsuite_*.whl files")
     p.add_argument("--installer", choices=("auto", "uv", "pip"), default="auto")
     p.add_argument("--force", action="store_true", help="reinstall even if already installed")
     p.add_argument(
@@ -955,7 +994,7 @@ def main(argv: list[str] | None = None, *, input_fn: Callable[[str], str] = inpu
         print(f"Source:    {source}")
         old = old_installation()
         if any(old.values()):
-            print("An installation from before the promptsuite rename was found:")
+            print("An installation from before the luna_app_promptsuite rename was found:")
             for kind, items in old.items():
                 for item in items:
                     print(f"  {kind}: {item}")
@@ -990,10 +1029,10 @@ def main(argv: list[str] | None = None, *, input_fn: Callable[[str], str] = inpu
             if hosts and (args.dry_run or is_installed("suite")):
                 rc = register_hooks(dry_run=args.dry_run, hosts=hosts) or rc
             elif hosts:
-                print("promptsuite is not installed, so hooks were not registered. Install it, then run: "
-                      f"{py_cmd('promptsuite', 'init', '--apply', *host_flags(hosts))}")
+                print("luna_app_promptsuite is not installed, so hooks were not registered. Install it, then run: "
+                      f"{py_cmd('luna_app_promptsuite', 'init', '--apply', *host_flags(hosts))}")
             else:
-                print("Hooks were not registered. Later: " f"{py_cmd('promptsuite', 'init', '--apply')} [--claude|--copilot]")
+                print("Hooks were not registered. Later: " f"{py_cmd('luna_app_promptsuite', 'init', '--apply')} [--claude|--copilot]")
         toggled = None
         if args.enable_all or args.disable_all:
             toggled = args.enable_all
@@ -1006,9 +1045,9 @@ def main(argv: list[str] | None = None, *, input_fn: Callable[[str], str] = inpu
             installed_tools = [t for t in tools if results.get(t) in ("installed", "planned") or is_installed(t)]
             rc = toggle_all(toggled, installed_tools, dry_run=args.dry_run) or rc
         elif toggled is not None:
-            print(f"promptsuite is not installed, so tools were not turned {'on' if toggled else 'off'}.")
+            print(f"luna_app_promptsuite is not installed, so tools were not turned {'on' if toggled else 'off'}.")
         print(ROUTER_REMOVED_NOTE)
-        print(f"Next: {py_cmd('promptsuite', 'on')}   (turns tools on; `off` turns them off)   |   /promptsuite shield on   (inside Claude Code or Copilot)")
+        print(f"Next: {py_cmd('luna_app_promptsuite', 'on')}   (turns tools on; `off` turns them off)   |   /luna-app-promptsuite shield on   (inside Claude Code or Copilot)")
         if failed:
             print(f"Failed or missing: {', '.join(failed)}")
         if not args.dry_run:

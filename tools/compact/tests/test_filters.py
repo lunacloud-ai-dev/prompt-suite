@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from promptsuite_compact import filters
+from luna_app_promptsuite_compact import filters
 
 
 class TestFilters(unittest.TestCase):

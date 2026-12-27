@@ -42,7 +42,7 @@ def main() -> int:
         return 0
     env = {**os.environ, "PYTHONPATH": "tools/shield", "PYTHONIOENCODING": "utf-8"}
     proc = subprocess.run(
-        [sys.executable, "-m", "promptsuite_shield", "scan", "--json"],
+        [sys.executable, "-m", "luna_app_promptsuite_shield", "scan", "--json"],
         input="\n".join(t for _, _, t in lines), capture_output=True, text=True, env=env,
     )
     if proc.returncode == 0:
@@ -53,7 +53,7 @@ def main() -> int:
         try:
             findings = [f for f in json.loads(proc.stdout).get("findings", []) if f.get("category") == "secret"]
         except (json.JSONDecodeError, AttributeError):
-            print("::error::unparseable promptsuite_shield output (fail-closed)")
+            print("::error::unparseable luna_app_promptsuite_shield output (fail-closed)")
             return 2
         if not findings:
             print(f"Scanned {len(lines)} added lines: PII-only matches are ignored, no secrets.")
@@ -64,7 +64,7 @@ def main() -> int:
             print(f"  - rule={f.get('rule_id', '?')} severity={f.get('severity', '?')}")
         print("Remove the value, or ask a code owner to list a fixture path in .ci/secrets-allowed-paths.txt.")
         return 1
-    print(f"::error::promptsuite_shield failed (exit {proc.returncode}); fail-closed:\n{proc.stderr[-1500:]}")
+    print(f"::error::luna_app_promptsuite_shield failed (exit {proc.returncode}); fail-closed:\n{proc.stderr[-1500:]}")
     return 2
 
 

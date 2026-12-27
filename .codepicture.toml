@@ -1,7 +1,7 @@
 # Settings for the CodePicture PR diagram (.github/workflows/codepicture.yml).
 
 # Each tool is its own project folder. Without these, absolute imports such as
-# `from promptsuite_shield import rules` look third-party and their calls are not drawn.
+# `from luna_app_promptsuite_shield import rules` look third-party and their calls are not drawn.
 # Add new tools here.
 src_roots = [
   "scripts",

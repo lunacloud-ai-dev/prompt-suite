@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from promptsuite_flightlog import config, gitinfo, redact
+from luna_app_promptsuite_flightlog import config, gitinfo, redact
 
 
 class ConfigTests(unittest.TestCase):
@@ -21,20 +21,20 @@ class ConfigTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.home = self.root / "fl-home"
-        patcher = mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
+        patcher = mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": str(self.home)}, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_data_dir_platforms_and_permissions(self) -> None:
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_HOME": ""}, clear=False):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_HOME": ""}, clear=False):
             with mock.patch.object(config.sys, "platform", "linux"), mock.patch.dict(
                 os.environ, {"XDG_DATA_HOME": str(self.root / "xdg")}
             ):
-                self.assertEqual(config.data_dir(), self.root / "xdg" / "promptsuite-flightlog")
+                self.assertEqual(config.data_dir(), self.root / "xdg" / "luna-app-promptsuite-flightlog")
             with mock.patch.object(config.sys, "platform", "win32"), mock.patch.dict(
                 os.environ, {"LOCALAPPDATA": str(self.root / "local")}
             ):
-                self.assertEqual(config.data_dir(), self.root / "local" / "promptsuite-flightlog")
+                self.assertEqual(config.data_dir(), self.root / "local" / "luna-app-promptsuite-flightlog")
         config.ensure_dirs()
         if sys.platform != "win32":
             self.assertEqual(stat.S_IMODE(self.home.stat().st_mode), 0o700)
@@ -86,9 +86,9 @@ class ConfigTests(unittest.TestCase):
         with mock.patch("os.replace", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 config.atomic_write_text(target, "hello")
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_USER": "pilot-1"}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_USER": "pilot-1"}):
             self.assertEqual(config.username(), "pilot-1")
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_FLIGHTLOG_USER": ""}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_FLIGHTLOG_USER": ""}):
             with mock.patch("getpass.getuser", side_effect=RuntimeError("no user")):
                 self.assertEqual(config.username(), "unknown")
         with mock.patch("socket.gethostname", side_effect=OSError("x")):
@@ -97,7 +97,7 @@ class ConfigTests(unittest.TestCase):
         config.log_error("ctx", ValueError("bad"))
         config.log_error("ctx2", "plain message")
         self.assertEqual(len(config.read_recent_errors(2)), 2)
-        with mock.patch("promptsuite_flightlog.config.ensure_dirs", side_effect=OSError("ro")):
+        with mock.patch("luna_app_promptsuite_flightlog.config.ensure_dirs", side_effect=OSError("ro")):
             config.log_error("ctx3", "ignored")
 
         sym = self.root / "sym"

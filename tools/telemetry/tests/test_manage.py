@@ -10,7 +10,7 @@ from unittest import mock
 import recording_on  # noqa: F401  (recording on for hook tests)
 from support import HomeCase
 
-from promptsuite_telemetry import cli, db, manage, statusline
+from luna_app_promptsuite_telemetry import cli, db, manage, statusline
 
 POSIX = os.name != "nt"
 
@@ -186,7 +186,7 @@ class StatuslineTests(DataCase):
                 rc, out, err = self.cli(["statusline"], stdin=stdin)
                 self.assertEqual((rc, err), (0, ""))
                 self.assertTrue(out.startswith("PT today 0 tok"))
-        with mock.patch.dict(os.environ, {"PROMPTSUITE_TELEMETRY_HOME": str(self.tmp / "none")}):
+        with mock.patch.dict(os.environ, {"LUNA_APP_PROMPTSUITE_TELEMETRY_HOME": str(self.tmp / "none")}):
             self.assertEqual(self.cli(["statusline"], stdin="{}")[1], "\n")
         buf = io.StringIO()
         with mock.patch.object(statusline, "line", side_effect=RuntimeError("boom")):

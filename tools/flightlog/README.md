@@ -13,31 +13,31 @@ Local-first, tamper-evident AI flight recorder ("black box") for **Claude Code**
 ## Quick start
 
 ```sh
-python -m promptsuite_flightlog init --apply
-python -m promptsuite_flightlog on
-python -m promptsuite_flightlog status
-python -m promptsuite_flightlog doctor
+python -m luna_app_promptsuite_flightlog init --apply
+python -m luna_app_promptsuite_flightlog on
+python -m luna_app_promptsuite_flightlog status
+python -m luna_app_promptsuite_flightlog doctor
 ```
 
-Recording installs **off**. Set `PROMPTSUITE_FLIGHTLOG=0` to bypass hooks for a single process.
+Recording installs **off**. Set `LUNA_APP_PROMPTSUITE_FLIGHTLOG=0` to bypass hooks for a single process.
 
 ## Investigation & evidence export
 
 ```sh
-python -m promptsuite_flightlog flights --days 7
-python -m promptsuite_flightlog timeline last
-python -m promptsuite_flightlog files --flight last
-python -m promptsuite_flightlog mark "Investigating prod regression" --severity incident --tag inc-42
-python -m promptsuite_flightlog pin last --reason "Incident inc-42 legal hold" --tag inc-42
-python -m promptsuite_flightlog verify --strict
-python -m promptsuite_flightlog bundle --flight last --mode proof-only -o inc-42.zip
-python -m promptsuite_flightlog verify-bundle inc-42.zip
+python -m luna_app_promptsuite_flightlog flights --days 7
+python -m luna_app_promptsuite_flightlog timeline last
+python -m luna_app_promptsuite_flightlog files --flight last
+python -m luna_app_promptsuite_flightlog mark "Investigating prod regression" --severity incident --tag inc-42
+python -m luna_app_promptsuite_flightlog pin last --reason "Incident inc-42 legal hold" --tag inc-42
+python -m luna_app_promptsuite_flightlog verify --strict
+python -m luna_app_promptsuite_flightlog bundle --flight last --mode proof-only -o inc-42.zip
+python -m luna_app_promptsuite_flightlog verify-bundle inc-42.zip
 ```
 
 ## Presets & storage
 
 - **Presets:** `minimal` (metadata + hashes only), `standard` (default: redacted payloads capped at 16 KB), `forensic` (128 KB payloads + redacted `git diff` at turn boundaries).
-- **Ledger:** append-only segmented JSONL under `~/.local/share/promptsuite-flightlog/segments/` (`%LOCALAPPDATA%\promptsuite-flightlog\segments` on Windows) plus a rebuildable SQLite index (`index.db`, rebuilt anytime with `reindex`).
+- **Ledger:** append-only segmented JSONL under `~/.local/share/luna-app-promptsuite-flightlog/segments/` (`%LOCALAPPDATA%\luna-app-promptsuite-flightlog\segments` on Windows) plus a rebuildable SQLite index (`index.db`, rebuilt anytime with `reindex`).
 - **Ring-buffer retention & pins:** default 500 MB / 90 days; oldest unpinned sealed segments rotate out automatically with a cryptographic checkpoint so `verify` stays intact. Pinned flights are never rotated or pruned.
 - **Failure handling:** fail-open by default (writes a `recorder_gap` event when recording resumes). Enable strict mode with `config fail-closed on`.
 
