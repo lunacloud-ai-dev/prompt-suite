@@ -85,12 +85,27 @@ class Finding:
         return f"{self.path}:{self.line}: [{self.rule}] {self.detail}"
 
 
-def _call_name(node: ast.Call) -> tuple[str | None, str | None]:
+def _import_aliases(tree: ast.AST) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    """Map local names back to what they import: ``import a as b`` and ``from a import b as c``."""
+    modules: dict[str, str] = {}
+    members: dict[str, tuple[str, str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update({alias.asname: alias.name for alias in node.names if alias.asname})
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            members.update({alias.asname or alias.name: (node.module, alias.name) for alias in node.names})
+    return modules, members
+
+
+def _call_name(
+    node: ast.Call, modules: dict[str, str], members: dict[str, tuple[str, str]]
+) -> tuple[str | None, str | None]:
     func = node.func
     if isinstance(func, ast.Name):
-        return None, func.id
+        owner, name = members.get(func.id, (None, func.id))
+        return (None if owner == "builtins" else owner), name
     if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
-        return func.value.id, func.attr
+        return modules.get(func.value.id, func.value.id), func.attr
     return None, None
 
 
@@ -111,9 +126,10 @@ def scan_source(rel: str, source: str) -> list[Finding]:
     except SyntaxError as exc:
         return [Finding(rel, exc.lineno or 0, "parse", f"cannot parse: {exc.msg}")]
 
+    modules, members = _import_aliases(tree)
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
-            owner, name = _call_name(node)
+            owner, name = _call_name(node, modules, members)
             if owner is None and name in ("eval", "exec"):
                 findings.append(Finding(rel, node.lineno, "eval-exec", f"call to {name}()"))
             if owner == "subprocess" and name in SUBPROCESS_CALLS and node.args:

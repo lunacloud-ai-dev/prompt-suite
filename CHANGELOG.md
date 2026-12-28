@@ -13,6 +13,10 @@ validation is released automatically.
 
 ## [Unreleased]
 
+### CI
+
+- Removed Semgrep from the `security` job, with its rules and lock file. Its pins held `wcmatch` and `mcp` at vulnerable versions, and it contacted `semgrep.dev`. The required red-flag scan covers the same rules and now also follows import aliases such as `from os import system`.
+
 ### Security
 
 - Hooks, the Claude Code status line, the `/promptsuite` command, wrapped Compact commands, anchor pushes and Mission Control jobs start Python without the open project folder or `PYTHONPATH` on the module path (`-E -P`, or an equivalent on Python 3.10). A Python file in an untrusted project could run before. All tools were affected, also when switched off. `init --apply` and `install.py --upgrade` rewrite existing hooks and status lines; `status` and `doctor` report old ones. `PYTHON*` environment variables no longer affect hooks. See [`SECURITY.md`](SECURITY.md#how-hooks-start-python).

@@ -90,10 +90,6 @@ Hooks, the status line, the `/luna-app-promptsuite` command and background jobs 
 - Shield's `cmd_skip_permissions` rule denies (default) or confirms (`skip_permissions: warn`) a shell command that starts an agent with permission prompts skipped.
 - `luna_app_promptsuite doctor` warns when Claude Code is set to `bypassPermissions`, or a shell profile starts an agent with a skip flag. It shows the mode in force and never prints the matching line.
 
-## Semgrep (advisory)
-
-Semgrep runs with local rules only, from `.github/semgrep/`. It is hash-locked in `.github/security/requirements-semgrep.txt`. Never use `--config auto`: it fetches rules from the registry at run time.
-
 ## Code owners and rulesets
 
 `.github/CODEOWNERS` names the owner for workflows, CI scripts, the installer, and `tools/_shared/`. Owners are requested as reviewers, but no approval is required (solo flow). The `validate` check already requires the `security` job, so the branch ruleset needs no change.

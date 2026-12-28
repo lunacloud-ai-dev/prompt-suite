@@ -38,6 +38,23 @@ class RedFlagScanTests(unittest.TestCase):
         self.assertIn("unsafe-call", rules("import os\nos.system('ls')\n"))
         self.assertIn("unsafe-call", rules("import os\nos.popen('ls')\n"))
 
+    def test_import_aliases_are_followed(self) -> None:
+        for source in (
+            "from os import system\nsystem('ls')\n",
+            "from os import popen as p\np('ls')\n",
+            "import os as o\no.system('ls')\n",
+            "import pickle as pk\npk.loads(b'')\n",
+            "from pickle import loads\nloads(b'')\n",
+        ):
+            self.assertIn("unsafe-call", rules(source), source)
+        self.assertIn("eval-exec", rules("from builtins import eval as e\ne('1')\n"))
+        self.assertIn("subprocess-string", rules("import subprocess as sp\nsp.run('ls -l')\n"))
+        self.assertIn("subprocess-string", rules("from subprocess import run\nrun('ls -l')\n"))
+
+    def test_same_names_from_other_modules_are_not_flagged(self) -> None:
+        self.assertEqual(rules("from json import loads\nloads('1')\n"), set())
+        self.assertEqual(rules("from .pickle import loads\nloads(b'')\n"), set())
+
     def test_shell_true_is_flagged_but_list_form_is_not(self) -> None:
         self.assertIn("shell-true", rules("import subprocess\nsubprocess.run('ls', shell=True)\n"))
         self.assertEqual(rules("import subprocess\nsubprocess.run(['ls'], shell=False)\n"), set())
