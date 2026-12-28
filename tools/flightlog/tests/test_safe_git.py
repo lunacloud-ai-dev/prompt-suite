@@ -93,6 +93,7 @@ class SafeGitTests(unittest.TestCase):
         """Leave a file that only looks changed, which makes a plain `diff` rewrite the index."""
         (self.repo / "b.txt").write_text("b", encoding="utf-8")
         self.git("add", "b.txt")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "b", "--", "b.txt")
         os.utime(self.repo / "b.txt", (stamp, stamp))
         return self.repo / ".git" / "index"
 
@@ -104,6 +105,10 @@ class SafeGitTests(unittest.TestCase):
         assert base is not None
         self.ran(base, safe_git.STATUS_FLAGS, safe_git.DIFF_FLAGS)
         self.assertEqual(index.read_bytes(), before)
+        at = base.index("diff.autoRefreshIndex=false")
+        del base[at - 1 : at + 1]
+        self.ran(base, safe_git.STATUS_FLAGS, safe_git.DIFF_FLAGS)
+        self.assertNotEqual(index.read_bytes(), before, "without the setting it is, so the test proves something")
 
     @unittest.skipIf(git_version() < (2, 54), "hooks named in the config need Git 2.54")
     def test_hooks_named_in_the_repository_config_do_not_run(self) -> None:
