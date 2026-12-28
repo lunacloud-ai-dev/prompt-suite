@@ -3,7 +3,6 @@
 .github/workflows/      @emrekaplan
 .github/scripts/        @emrekaplan
 .github/security/       @emrekaplan
-.github/semgrep/        @emrekaplan
 .github/rulesets/       @emrekaplan
 .github/repo-standard.json @emrekaplan
 .github/dependabot.yml  @emrekaplan

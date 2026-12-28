@@ -13,6 +13,10 @@ validation is released automatically.
 
 ## [Unreleased]
 
+### CI
+
+- Removed Semgrep from the `security` job, with its rules and lock file. Its pins held `wcmatch` and `mcp` at vulnerable versions, and it contacted `semgrep.dev`. The required red-flag scan covers the same rules and now also follows import aliases such as `from os import system`.
+
 ### Security
 
 - Stronger protection for Git commands run in folders you have not reviewed. Flightlog, Estimate and Shield are affected.
