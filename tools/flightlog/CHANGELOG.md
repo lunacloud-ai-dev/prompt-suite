@@ -4,6 +4,7 @@
 
 ### Security
 
+- Stronger protection for Git commands run in folders you have not reviewed.
 - Hooks start Python with `-E -P` (an equivalent on 3.10), so nothing is imported from the open project. `init --apply` rewrites old hooks and `doctor` reports them. The background anchor push starts the same way.
 - Git checkpoints run `git status` and `git diff` with file system monitors, hooks, filters, external diff and text conversion programs switched off, so a repository's own Git config cannot start a program. Submodules are not entered. A file that uses a Git filter (for example LFS) can show as changed.
 - Git checkpoints go through the same redaction as other events and carry a `raw_hmac`, so a secret in a file or branch name is not stored. With the `minimal` preset they no longer hold file names.

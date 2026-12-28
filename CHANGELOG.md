@@ -15,6 +15,7 @@ validation is released automatically.
 
 ### Security
 
+- Stronger protection for Git commands run in folders you have not reviewed. Flightlog, Estimate and Shield are affected.
 - Hooks, the Claude Code status line, the `/promptsuite` command, wrapped Compact commands, anchor pushes and Mission Control jobs start Python without the open project folder or `PYTHONPATH` on the module path (`-E -P`, or an equivalent on Python 3.10). A Python file in an untrusted project could run before. All tools were affected, also when switched off. `init --apply` and `install.py --upgrade` rewrite existing hooks and status lines; `status` and `doctor` report old ones. `PYTHON*` environment variables no longer affect hooks. See [`SECURITY.md`](SECURITY.md#how-hooks-start-python).
 - Flightlog checkpoints, `estimate calculate --diff` and `shield scan --staged` run Git with every program that a repository's config can name switched off. See [`SECURITY.md`](SECURITY.md#untrusted-repositories-and-records).
 - Flightlog redacts Git checkpoints, dictionary keys, event metadata, marks, pins and gap details like other content. `verify-bundle` rejects files that the manifest does not list. Existing records and bundles still verify.

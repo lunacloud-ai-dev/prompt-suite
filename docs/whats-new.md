@@ -10,6 +10,12 @@ improvements" when there are none. Add a curated section for a `feat:` or
 `fix:` change when the commit title is not clear to a user. Technical detail
 stays in the module changelogs.
 
+## 7.0.3 - 2026-12-28
+
+### Fixed
+
+- Stronger protection for Git commands run in folders you have not reviewed. Update with `python scripts/install.py --upgrade`.
+
 ## 7.0.0 - 2026-12-27
 
 ### Changed
