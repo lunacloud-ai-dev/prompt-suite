@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,12 @@ from pathlib import Path
 from unittest import mock
 
 from luna_app_promptsuite_shield import safe_git
+
+
+def git_version() -> tuple[int, ...]:
+    out = subprocess.run(["git", "--version"], capture_output=True, text=True, check=False).stdout
+    found = re.search(r"(\d+)\.(\d+)", out)
+    return tuple(int(part) for part in found.groups()) if found else (0,)
 
 
 class SafeGitTests(unittest.TestCase):
@@ -81,6 +88,45 @@ class SafeGitTests(unittest.TestCase):
         self.git("add", "b.txt")
         os.utime(self.repo / "b.txt", (1, 1))
         self.assert_blocked()
+
+    def stale_index(self, stamp: int) -> Path:
+        """Leave a file that only looks changed, which makes a plain `diff` rewrite the index."""
+        (self.repo / "b.txt").write_text("b", encoding="utf-8")
+        self.git("add", "b.txt")
+        os.utime(self.repo / "b.txt", (stamp, stamp))
+        return self.repo / ".git" / "index"
+
+    def test_the_index_is_not_rewritten(self) -> None:
+        self.modify()
+        index = self.stale_index(1)
+        before = index.read_bytes()
+        base = safe_git.command(str(self.repo))
+        assert base is not None
+        self.ran(base, safe_git.STATUS_FLAGS, safe_git.DIFF_FLAGS)
+        self.assertEqual(index.read_bytes(), before)
+
+    @unittest.skipIf(git_version() < (2, 54), "hooks named in the config need Git 2.54")
+    def test_hooks_named_in_the_repository_config_do_not_run(self) -> None:
+        self.git("config", "hook.x.command", self.program())
+        self.git("config", "hook.x.event", "post-index-change")
+        self.modify()
+        self.stale_index(1)
+        plain = ["git", "-C", str(self.repo), "--no-optional-locks", "-c", f"core.hooksPath={os.devnull}"]
+        self.assertTrue(self.ran(plain), "core.hooksPath does not stop it, so the test proves something")
+        os.utime(self.repo / "b.txt", (2, 2))
+        self.assert_blocked()
+        base = safe_git.command(str(self.repo))
+        assert base is not None
+        at = base.index("diff.autoRefreshIndex=false")
+        del base[at - 1 : at + 1]  # switching the hook off by name is enough on its own
+        os.utime(self.repo / "b.txt", (3, 3))
+        self.assertFalse(self.ran(base, safe_git.STATUS_FLAGS, safe_git.DIFF_FLAGS))
+
+    def test_configured_hooks_are_switched_off_by_name(self) -> None:
+        found = mock.Mock(return_value=mock.Mock(returncode=0, stdout="hook.a.b.command\0hook.a.b.event\0"))
+        self.assertIn("hook.a.b.enabled=false", safe_git.command(None, runner=found) or [])
+        odd = mock.Mock(return_value=mock.Mock(returncode=0, stdout="hook.a=b.command\0"))
+        self.assertIsNone(safe_git.command(None, runner=odd))
 
     def test_none_when_git_cannot_be_used_safely(self) -> None:
         with mock.patch.object(safe_git, "git_exe", return_value=None):

@@ -3,6 +3,9 @@
 A repository's own `.git/config` can name programs that `git status` and `git diff` start: a file
 system monitor, hooks, clean filters, external diff and text conversion tools, and transports for a
 partial clone. `command` switches all of them off for one call.
+
+`core.hooksPath` does not cover hooks named in the config (Git 2.54 and later), so those are switched off
+by name, and `diff` is kept from rewriting the index, which is what would start them.
 """
 
 from __future__ import annotations
@@ -35,26 +38,30 @@ def environment() -> dict[str, str]:
 def command(repo: str | None, *, runner: Any = subprocess.run, timeout: float = 5) -> list[str] | None:
     """Start of a git argument list for `repo` (None: current folder), or None if git cannot be used safely.
 
-    Filters are switched off by name, so their names are read first; reading config runs nothing.
+    Filters and configured hooks are switched off by name, so their names are read first; reading config runs nothing.
     """
     exe = git_exe()
     if exe is None:
         return None
     base = [exe, *(["-C", repo] if repo else []), "--no-optional-locks"]
     base += ["-c", "core.fsmonitor=", "-c", f"core.hooksPath={os.devnull}"]
+    base += ["-c", "diff.autoRefreshIndex=false"]
     try:
         proc = runner(
-            [*base, "config", "--name-only", "-z", "--get-regexp", r"^filter\."],
+            [*base, "config", "--name-only", "-z", "--get-regexp", r"^(filter|hook)\."],
             capture_output=True, text=True, encoding="utf-8", errors="surrogateescape",
             timeout=timeout, check=False, env=environment(),
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    if proc.returncode not in (0, 1):  # 1: no filters configured
+    if proc.returncode not in (0, 1):  # 1: no filters or hooks configured
         return None
     names = {key.rpartition(".")[0] for key in proc.stdout.split("\0") if key.count(".") >= 2}
     for name in sorted(names):
-        if "=" in name:  # `-c` would split the name there and leave the filter on
+        if "=" in name:  # `-c` would split the name there and leave it on
             return None
-        base += ["-c", f"{name}.clean=", "-c", f"{name}.process=", "-c", f"{name}.required=false"]
+        if name.startswith("hook."):
+            base += ["-c", f"{name}.enabled=false"]
+        else:
+            base += ["-c", f"{name}.clean=", "-c", f"{name}.process=", "-c", f"{name}.required=false"]
     return base

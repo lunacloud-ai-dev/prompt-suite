@@ -6,6 +6,7 @@ All notable changes to `tools/shield/` (`promptsuite-shield`) are recorded here 
 
 ### Security
 
+- Stronger protection for Git commands run in folders you have not reviewed.
 - Hooks start Python with `-E -P` (an equivalent on 3.10), so nothing is imported from the open project. `init --apply` rewrites old hooks and `doctor` reports them.
 - `scan --staged` runs `git diff` with file system monitors, hooks, filters, external diff and text conversion programs switched off, so a repository's own Git config cannot start a program. Submodules are not entered. The scan reads the real diff, not the output of a custom diff program. If Git cannot be run this way, the scan stops with an error.
 - Text output writes control characters as text (for example `\x1b`), so a stored value cannot control the terminal.
